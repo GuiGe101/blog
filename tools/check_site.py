@@ -65,9 +65,12 @@ def verify_site(site: Path) -> list[str]:
 
 
 def main() -> int:
-    errors = verify_site(DIST)
-    if PAGES.exists():
-        errors.extend(verify_site(PAGES))
+    if not PAGES.exists():
+        print("ERROR: docs/ not found")
+        return 1
+
+    errors = verify_site(PAGES)
+    if DIST.exists():
         dist_files = {
             path.relative_to(DIST): path.read_bytes()
             for path in DIST.rglob("*")
@@ -85,8 +88,8 @@ def main() -> int:
         print("\n".join(f"ERROR: {error}" for error in errors))
         return 1
 
-    pages = len(list(DIST.rglob("*.html")))
-    print(f"OK: {pages} pages, local links, feeds and Pages mirror verified")
+    pages = len(list(PAGES.rglob("*.html")))
+    print(f"OK: {pages} pages, local links, feeds and deploy mirror verified")
     return 0
 
 

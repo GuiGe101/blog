@@ -49,7 +49,7 @@ blogkit/build.py         # 写出 dist/docs/preview、RSS、sitemap、搜索索�
 
 ## 发布约定
 - 运行 `python build.py`
-- 构建输出 `dist/`，同时镜像到 `docs/` 与 `../preview/`
-- 构建后运行 `python tools/check_site.py` 检查链接、元信息、RSS、sitemap 和镜像一致性
-- `docs/` 兼容旧版 Pages 发布源；`dist/` 供 GitHub Actions 发布
+- 唯一发布目录是 `docs/`（GitHub Pages 从 `main` 分支的 `/docs` 发布）
+- `dist/` 与 `../preview/` 只是本地预览产物，`dist/` 已列入 `.gitignore`，不入库
+- 构建后运行 `python tools/check_site.py` 校验链接、元信息、RSS、sitemap 与镜像一致性
 - 内容仍是 `posts/*.md`，无需改动写作流程
