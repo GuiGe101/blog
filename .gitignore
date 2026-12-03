@@ -1,5 +1,6 @@
 blog-preview/
 preview/
+dist/
 .fontcache/
 __pycache__/
 *.pyc

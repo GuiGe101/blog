@@ -140,7 +140,7 @@ def build() -> int:
     )
     write(DIST_DIR / "CNAME", "zixuann.top\n")
 
-    # GitHub Pages has two possible sources; keep both deploy outputs identical.
+    # docs/ is the single GitHub Pages source; dist/ is a local-only mirror.
     mirror(DIST_DIR, PAGES_DIR)
     mirror(DIST_DIR, PREVIEW_DIR)
 
