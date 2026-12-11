@@ -69,7 +69,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  transition: background-color 0.5s var(--ease), color 0.5s var(--ease);
+  transition: background-color 0.42s var(--ease), color 0.42s var(--ease);
 }
 
 img { display: block; max-width: 100%; height: auto; }
@@ -751,9 +751,57 @@ html.motion .widget.is-in {
 .tool:active { transform: scale(0.9); }
 .tool .i { width: 18px; height: 18px; }
 
-.t-moon { display: none; }
-html.light .t-sun { display: none; }
-html.light .t-moon { display: block; }
+/* 主题按钮：两个图标叠在一起，靠旋转和位移互换，不做硬切 */
+.tool-theme {
+  position: relative;
+  overflow: hidden;
+}
+
+.tool-theme .t-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1),
+    opacity 0.32s var(--ease);
+  will-change: transform;
+}
+
+.tool-theme .t-icon .i {
+  width: 18px;
+  height: 18px;
+}
+
+/* 浅色：太阳在位，月亮在下方待命 */
+.tool-theme .t-sun {
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+.tool-theme .t-moon {
+  transform: translate3d(0, 130%, 0) rotate(-70deg) scale(0.6);
+  opacity: 0;
+}
+
+/* 深色：太阳往上退场，月亮从下面转进来 */
+html.dark .tool-theme .t-sun {
+  transform: translate3d(0, -130%, 0) rotate(70deg) scale(0.6);
+  opacity: 0;
+}
+
+html.dark .tool-theme .t-moon {
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+.tool-theme:hover {
+  background: var(--line);
+}
+
+.tool-theme:active .t-icon {
+  transform: scale(0.88);
+}
 
 /* 手机菜单按钮 */
 .burger { display: none; }
@@ -2158,26 +2206,34 @@ html.motion [data-axis] .node.is-in {
 
 /* ---------- 主题切换的水波 ---------- */
 
+/* 主题切换：交叉淡化，不用圆形水波 */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-::view-transition-old(root) { z-index: 1; }
+::view-transition-old(root) {
+  animation-name: theme-out;
+}
 
 ::view-transition-new(root) {
-  z-index: 2;
-  animation: wave-spread 0.62s var(--ease-out);
+  animation-name: theme-in;
 }
 
-@keyframes wave-spread {
-  from { clip-path: circle(0 at var(--wave-x, 50%) var(--wave-y, 50%)); }
-  to { clip-path: circle(140% at var(--wave-x, 50%) var(--wave-y, 50%)); }
+@keyframes theme-out {
+  to { opacity: 0; }
+}
+
+@keyframes theme-in {
+  from { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(root) { animation: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 /* ---------- 响应式 ---------- */

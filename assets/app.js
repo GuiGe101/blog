@@ -840,15 +840,9 @@
   if (themeBtn) {
     themeBtn.addEventListener("click", function (event) {
       var next = root.classList.contains("light") ? "dark" : "light";
-      var rect = themeBtn.getBoundingClientRect();
-      var cx = rect.left + rect.width / 2;
-      var cy = rect.top + rect.height / 2;
-
-      root.style.setProperty("--wave-x", cx + "px");
-      root.style.setProperty("--wave-y", cy + "px");
-
       var commit = function () {
         applyTheme(next);
+        themeBtn.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
         try {
           localStorage.setItem(THEME_KEY, next);
         } catch (err) {}

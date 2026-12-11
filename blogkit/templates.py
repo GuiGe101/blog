@@ -111,8 +111,9 @@ def banner(prefix: str, active: str, *, overlay: bool = False) -> str:
     <nav class="bar-nav" aria-label="主导航">{nav_html(prefix, active)}</nav>
     <div class="bar-tools">
       <button class="tool" id="search-open" type="button" aria-label="搜索">{icon("search")}</button>
-      <button class="tool" id="theme-toggle" type="button" aria-label="切换明暗">
-        <span class="t-sun">{icon("sun")}</span><span class="t-moon">{icon("moon")}</span>
+      <button class="tool tool-theme" id="theme-toggle" type="button" aria-label="切换明暗" aria-pressed="false">
+        <span class="t-icon t-sun">{icon("sun")}</span>
+        <span class="t-icon t-moon">{icon("moon")}</span>
       </button>
       <button class="tool burger" id="menu-open" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer">{icon("menu")}</button>
     </div>
