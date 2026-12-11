@@ -851,29 +851,24 @@
       };
 
       var rect = themeBtn.getBoundingClientRect();
-      var sx = window.scrollX || 0;
-      var sy = window.scrollY || 0;
-      var cx = rect.left + rect.width / 2 + sx;
-      var cy = rect.top + rect.height / 2 + sy;
+      var cx = rect.left + rect.width / 2 + (window.scrollX || 0);
+      var cy = rect.top + rect.height / 2 + (window.scrollY || 0);
 
       if (reduceMotion) {
         commit();
         return;
       }
 
-      /* 动画进行中再点：只换色，不重启动画 */
       if (root.classList.contains("theme-wave")) {
         commit();
         return;
       }
 
-      /* 锁住旧底色：圆外面一直露着它 */
       root.style.background = getComputedStyle(body).backgroundColor;
       root.style.setProperty("--wave-x", Math.round(cx) + "px");
       root.style.setProperty("--wave-y", Math.round(cy) + "px");
       root.style.setProperty("--wave-r", "0px");
 
-      /* 先裁剪成 0，再换色，最后铺开 */
       root.classList.add("theme-wave");
       void root.offsetWidth;
 
@@ -882,15 +877,13 @@
       void body.offsetWidth;
       body.style.transition = "";
 
-      root.style.setProperty("--wave-glow", "1");
       root.style.setProperty("--wave-r", "230vmax");
 
       window.setTimeout(function () {
         root.classList.remove("theme-wave");
         root.style.background = "";
         root.style.removeProperty("--wave-r");
-        root.style.removeProperty("--wave-glow");
-      }, 880);
+      }, 760);
     });
   }
 
