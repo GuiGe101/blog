@@ -571,8 +571,10 @@ def toc_html(post: Post, mobile: bool = False) -> str:
     )
     if mobile:
         return (f'<details class="toc-m"><summary>目录<span>{len(post.headings)}</span></summary>'
-                f'<nav class="toc">{links}</nav></details>')
-    return f'<nav class="toc" aria-label="本文目录">{links}</nav>'
+                f'<nav class="toc"><span class="toc-cursor" aria-hidden="true"></span>'
+                f'{links}</nav></details>')
+    return (f'<nav class="toc" aria-label="本文目录">'
+            f'<span class="toc-cursor" aria-hidden="true"></span>{links}</nav>')
 
 
 def article_page(post: Post, posts: list[Post]) -> str:

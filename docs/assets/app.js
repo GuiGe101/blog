@@ -505,6 +505,75 @@
   })();
 
 
+
+  /* ---------------- 目录指示线 ---------------- */
+
+  (function tocCursor() {
+    var navs = doc.querySelectorAll(".read-rail .toc");
+    if (!navs.length) return;
+
+    Array.prototype.forEach.call(navs, function (nav) {
+      var cursor = nav.querySelector(".toc-cursor");
+      var links = Array.prototype.slice.call(nav.querySelectorAll(".toc-a"));
+      if (!cursor || !links.length) return;
+
+      function place(el, instant) {
+        if (!el) return;
+        var nr = nav.getBoundingClientRect();
+        var lr = el.getBoundingClientRect();
+        var y = lr.top - nr.top;
+
+        if (instant) {
+          cursor.style.transition = "none";
+          cursor.style.height = lr.height + "px";
+          cursor.style.transform = "translate3d(0," + y + "px,0)";
+          void cursor.offsetWidth;
+          cursor.style.transition = "";
+        } else {
+          cursor.style.height = lr.height + "px";
+          cursor.style.transform = "translate3d(0," + y + "px,0)";
+        }
+      }
+
+      place(links[0], true);
+      cursor.classList.add("is-live");
+
+      var hovered = null;
+
+      links.forEach(function (link) {
+        link.addEventListener("pointerenter", function () {
+          hovered = link;
+          place(link, false);
+        });
+      });
+
+      nav.addEventListener("pointerleave", function () {
+        hovered = null;
+        var on = nav.querySelector(".toc-a.is-on") || links[0];
+        place(on, false);
+      });
+
+      /* 滚动高亮变化时，线跟着走 */
+      var syncTimer = 0;
+      var mo = new MutationObserver(function () {
+        if (hovered) return;
+        window.clearTimeout(syncTimer);
+        syncTimer = window.setTimeout(function () {
+          var on = nav.querySelector(".toc-a.is-on");
+          if (on) place(on, false);
+        }, 40);
+      });
+
+      links.forEach(function (link) {
+        mo.observe(link, { attributes: true, attributeFilter: ["class"] });
+      });
+
+      window.addEventListener("resize", function () {
+        place(hovered || nav.querySelector(".toc-a.is-on") || links[0], true);
+      });
+    });
+  })();
+
   /* ---------------- 时间轴游标 ---------------- */
 
   (function axisCursor() {
