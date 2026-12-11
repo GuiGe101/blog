@@ -17,9 +17,10 @@ SANS = WINDOWS_FONTS / "NotoSansSC-VF.ttf"
 
 # (源字体, 字重, 输出文件名, 描述)
 JOBS = [
-    (SERIF, 400, "noto-serif-sc-400.woff2", "正文"),
-    (SERIF, 700, "noto-serif-sc-700.woff2", "标题"),
-    (SANS, 400, "noto-sans-sc-400.woff2", "界面小字"),
+    (SERIF, 400, "noto-serif-sc-400.woff2", "正文宋"),
+    (SERIF, 700, "noto-serif-sc-700.woff2", "标题宋"),
+    (SANS, 400, "noto-sans-sc-400.woff2", "正文黑"),
+    (SANS, 700, "noto-sans-sc-700.woff2", "加粗黑"),
 ]
 
 
@@ -63,7 +64,14 @@ FONTS_CSS = """/* 自托管子集：宋体承担阅读，黑体承担界面
 @font-face {{
   font-family: "Noto Sans SC";
   src: url("noto-sans-sc-400.woff2") format("woff2");
-  font-weight: 400 700;
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}}
+@font-face {{
+  font-family: "Noto Sans SC";
+  src: url("noto-sans-sc-700.woff2") format("woff2");
+  font-weight: 500 900;
   font-style: normal;
   font-display: swap;
 }}
