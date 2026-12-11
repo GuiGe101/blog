@@ -2206,20 +2206,36 @@ html.motion [data-axis] .node.is-in {
 
 /* ---------- 主题切换的水波 ---------- */
 
-/* 主题切换：先压暗再亮回来，换色发生在最暗那一刻 */
-html.theme-swap body {
-  animation: theme-blink 0.44s cubic-bezier(0.4, 0, 0.2, 1);
+/* body 被裁成一个圆，从按钮位置铺开；html 锁着旧底色，圆外一直是它 */
+html.theme-wave body {
+  clip-path: circle(var(--wave-r, 0px) at var(--wave-x, 50%) var(--wave-y, 50%));
+  transition: clip-path 0.86s cubic-bezier(0.36, 0, 0.16, 1);
+  will-change: clip-path;
 }
 
-@keyframes theme-blink {
-  0% { opacity: 1; }
-  38% { opacity: 0.18; }
-  100% { opacity: 1; }
+/* 圆边上的一道朱红光，让"水"有厚度 */
+html.theme-wave body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: radial-gradient(
+    circle var(--wave-r, 0px) at var(--wave-x, 50%) var(--wave-y, 50%),
+    transparent calc(100% - var(--wave-edge, 0px)),
+    color-mix(in srgb, var(--accent) 26%, transparent) 100%
+  );
+  opacity: var(--wave-glow, 0);
+  transition: opacity 0.3s var(--ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.theme-swap body {
-    animation: none;
+  html.theme-wave body {
+    clip-path: none;
+    transition: none;
+  }
+  html.theme-wave body::before {
+    display: none;
   }
 }
 
