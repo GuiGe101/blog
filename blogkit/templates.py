@@ -340,10 +340,10 @@ def stats_widget(stats: SiteStats, prefix: str = "") -> str:
     return f"""<section class="widget">
   <h3 class="wg-h">这一站</h3>
   <dl class="wg-stats">
-    <div><dt>文章</dt><dd>{stats.posts}</dd></div>
+    <div><dt>文章</dt><dd data-count="{stats.posts}">{stats.posts}</dd></div>
     <div><dt>天</dt><dd id="run-days" data-start="{START_DATE}">—</dd></div>
-    <div><dt>字</dt><dd>{stats.words}</dd></div>
-    <div><dt>标签</dt><dd>{stats.tags}</dd></div>
+    <div><dt>字</dt><dd data-count="{stats.words}">{stats.words}</dd></div>
+    <div><dt>标签</dt><dd data-count="{stats.tags}">{stats.tags}</dd></div>
   </dl>
 </section>"""
 
