@@ -914,6 +914,102 @@
     });
   });
 
+
+  /* ---------------- 回到顶部 ---------------- */
+
+  (function toTop() {
+    var btn = doc.getElementById("to-top");
+    var ring = doc.getElementById("tt-ring");
+    if (!btn) return;
+
+    var CIRC = 2 * Math.PI * 19; /* 半径 19 的周长 */
+    var ticking = false;
+
+    function update() {
+      var y = window.scrollY || 0;
+      var docH = doc.documentElement.scrollHeight - window.innerHeight;
+      var p = docH > 0 ? Math.min(1, y / docH) : 0;
+
+      if (ring) {
+        ring.style.strokeDashoffset = String(CIRC * (1 - p));
+      }
+      btn.classList.toggle("is-shown", y > 420);
+      ticking = false;
+    }
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener("resize", update);
+    update();
+
+    btn.addEventListener("click", function () {
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion ? "auto" : "smooth"
+      });
+    });
+  })();
+
+  /* ---------------- 代码块复制 ---------------- */
+
+  (function copyCode() {
+    var pres = doc.querySelectorAll(".prose pre");
+    if (!pres.length) return;
+
+    Array.prototype.forEach.call(pres, function (pre) {
+      var code = pre.querySelector("code") || pre;
+      var btn = doc.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-btn";
+      btn.textContent = "复制";
+
+      btn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        var text = code.innerText || code.textContent || "";
+
+        var done = function () {
+          btn.textContent = "已复制";
+          btn.classList.add("is-done");
+          window.setTimeout(function () {
+            btn.textContent = "复制";
+            btn.classList.remove("is-done");
+          }, 1500);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {
+            btn.textContent = "失败";
+          });
+        } else {
+          /* 老浏览器兜底 */
+          var area = doc.createElement("textarea");
+          area.value = text;
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          body.appendChild(area);
+          area.select();
+          try {
+            doc.execCommand("copy");
+            done();
+          } catch (err) {
+            btn.textContent = "失败";
+          }
+          body.removeChild(area);
+        }
+      });
+
+      pre.appendChild(btn);
+    });
+  })();
+
   /* ---------------- 手机抽屉 ---------------- */
 
   (function drawer() {

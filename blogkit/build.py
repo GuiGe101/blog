@@ -131,7 +131,11 @@ def build() -> int:
         DIST_DIR / "sitemap.xml",
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "\n".join(f"<url><loc>{SITE_URL}/{url}</loc></url>" for url in urls)
+        + "\n".join(
+            f"<url><loc>{SITE_URL}/{url}</loc>"
+            f"<lastmod>{datetime.now().strftime('%Y-%m-%d')}</lastmod></url>"
+            for url in urls
+        )
         + "\n</urlset>\n",
     )
     write(
