@@ -203,6 +203,61 @@
     }, 700 + index * 100);
   });
 
+
+  /* ---------------- 标题：鼠标位置的朱红渐变 ---------------- */
+
+  (function titleShine() {
+    if (reduceMotion) return;
+    var titles = doc.querySelectorAll(".hh-title, .read-title.shine, .h1.shine");
+    if (!titles.length) return;
+
+    Array.prototype.forEach.call(titles, function (title) {
+      title.addEventListener(
+        "pointermove",
+        function (event) {
+          var rect = title.getBoundingClientRect();
+          title.style.setProperty("--mx", (event.clientX - rect.left).toFixed(1) + "px");
+          title.style.setProperty("--my", (event.clientY - rect.top).toFixed(1) + "px");
+        },
+        { passive: true }
+      );
+
+      title.addEventListener("pointerleave", function () {
+        title.style.setProperty("--mx", "-600px");
+        title.style.setProperty("--my", "-600px");
+      });
+    });
+  })();
+
+  /* ---------------- 卡片与侧栏交错入场 ---------------- */
+
+  (function staggerReveal() {
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
+
+    var targets = doc.querySelectorAll(".post-card, .widget");
+    if (!targets.length) return;
+
+    targets.forEach(function (el, i) {
+      el.style.transitionDelay = Math.min(i * 45, 320) + "ms";
+    });
+
+    var obs = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.05 }
+    );
+
+    Array.prototype.forEach.call(targets, function (el) {
+      obs.observe(el);
+    });
+  })();
+
   /* ---------------- 滚动进场 ---------------- */
 
   /* 只有在脚本确实能接管时才打开「先隐藏再浮现」，

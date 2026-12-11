@@ -413,7 +413,7 @@ def home_page(posts: list[Post], stats: SiteStats) -> str:
         <img class="hh-face" src="assets/avatar.jpg" alt="" width="48" height="48">
         <p class="hh-kicker">PERSONAL LOG · SINCE {START_DATE.replace("-", ".")}</p>
       </div>
-      <h1 class="hh-title" data-enter>{split_chars(SITE_TITLE)}</h1>
+      <h1 class="hh-title" data-enter><span>{e(SITE_TITLE)}</span></h1>
       <p class="hh-sub" data-enter>{e(SITE_SUB)}</p>
     </header>
 
@@ -538,7 +538,7 @@ def static_page(title: str, kicker: str, description: str, content: str, active:
   {face}
   <header class="page-head">
     <p class="kicker">{e(kicker)}</p>
-    <h1 class="h1">{e(title)}</h1>
+    <h1 class="h1 shine">{e(title)}</h1>
     <p class="lede">{e(description)}</p>
   </header>
   <article class="prose">{content}</article>
@@ -606,7 +606,7 @@ def article_page(post: Post, posts: list[Post]) -> str:
         <time datetime="{e(post.date)}">{e(post.date)}</time>
         <span>{post.words} 字 · {post.minutes} 分钟</span>
       </p>
-      <h1 class="read-title">{tt(post.title)}</h1>
+      <h1 class="read-title shine">{tt(post.title)}</h1>
       <p class="read-deck">{e(post.summary)}</p>
     </header>
     {toc_html(post, mobile=True)}
