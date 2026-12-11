@@ -1022,8 +1022,9 @@
       panel.hidden = false;
       openBtn.setAttribute("aria-expanded", "true");
       body.style.overflow = "hidden";
-      var first = panel.querySelector("a");
-      if (first) first.focus({ preventScroll: true });
+      /* 焦点给面板本身，别给第一个链接 —— 那会在"首页"外面套一个大框 */
+      panel.setAttribute("tabindex", "-1");
+      panel.focus({ preventScroll: true });
     }
 
     function close() {
