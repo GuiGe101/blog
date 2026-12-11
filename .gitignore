@@ -4,3 +4,10 @@ dist/
 .fontcache/
 __pycache__/
 *.pyc
+
+# 工作区根目录的站点副本（从 docs/ 同步，不参与版本控制）
+/*.html
+/*.xml
+/*.json
+/robots.txt
+/posts/*.html
