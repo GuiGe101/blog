@@ -75,6 +75,7 @@ _ICON = {
     ),
     "moon": '<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/>',
     "arrow-down": '<path d="M12 4v15M6 13l6 6 6-6"/>',
+    "arrow-up": '<path d="M12 20V5M6 11l6-6 6 6"/>',
     "arrow-right": '<path d="M4 12h15M13 6l6 6-6 6"/>',
     "arrow-left": '<path d="M20 12H5M11 6l-6 6 6 6"/>',
     "rss": '<path d="M5 18.5a1.2 1.2 0 1 0 0-.1Z"/><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/>',
@@ -185,6 +186,14 @@ try {{
 <div class="rail-progress" id="progress" aria-hidden="true"></div>
 {banner(prefix, active, overlay=overlay_bar)}
 {body}
+<button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+  <svg class="tt-svg" viewBox="0 0 44 44" aria-hidden="true">
+    <circle class="tt-track" cx="22" cy="22" r="19"></circle>
+    <circle class="tt-ring" id="tt-ring" cx="22" cy="22" r="19"></circle>
+  </svg>
+  <span class="tt-arrow">{icon("arrow-up")}</span>
+</button>
+
 <footer class="foot">
   <div class="foot-in">
     <p class="foot-name">{e(SITE_NAME)}的大窝</p>
@@ -196,7 +205,7 @@ try {{
       <a href="{prefix}about.html">关于</a>
       <a href="{prefix}feed.xml">{icon("rss")} RSS</a>
     </nav>
-    <p class="foot-copy">© {date.today().year} {e(SITE_NAME)}</p>
+    <p class="foot-copy">© {date.today().year} {e(SITE_NAME)} · 最后构建于 {date.today().strftime("%Y-%m-%d %H:%M")}</p>
   </div>
 </footer>
 
