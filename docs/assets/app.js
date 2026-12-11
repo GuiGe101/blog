@@ -861,6 +861,13 @@
         return;
       }
 
+      /* 已经在铺开的过程中：只换颜色，绝不把半径重置为 0，
+         否则会看到"瞬间缩回去再弹开"的闪 */
+      if (root.classList.contains("theme-wave")) {
+        commit();
+        return;
+      }
+
       /* 锁住旧底色：圆外面一直露着它 */
       var oldBg = getComputedStyle(body).backgroundColor;
       root.style.background = oldBg;
