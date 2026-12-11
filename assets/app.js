@@ -861,65 +861,36 @@
         return;
       }
 
-      /* 动画进行中再点：只换颜色，不重启动画 */
+      /* 动画进行中再点：只换色，不重启动画 */
       if (root.classList.contains("theme-wave")) {
         commit();
         return;
       }
 
-      var goingDark = next === "dark";
+      /* 锁住旧底色：圆外面一直露着它 */
+      root.style.background = getComputedStyle(body).backgroundColor;
+      root.style.setProperty("--wave-x", Math.round(cx) + "px");
+      root.style.setProperty("--wave-y", Math.round(cy) + "px");
+      root.style.setProperty("--wave-r", "0px");
 
-      if (goingDark) {
-        /* 铺开：新颜色从按钮位置长满全屏 */
-        root.style.background = getComputedStyle(body).backgroundColor;
+      /* 先裁剪成 0，再换色，最后铺开 */
+      root.classList.add("theme-wave");
+      void root.offsetWidth;
 
-        root.style.setProperty("--wave-x", Math.round(cx) + "px");
-        root.style.setProperty("--wave-y", Math.round(cy) + "px");
-        root.style.setProperty("--wave-r", "0px");
+      body.style.transition = "none";
+      commit();
+      void body.offsetWidth;
+      body.style.transition = "";
 
-        root.classList.add("theme-wave");
-        void root.offsetWidth; /* 先让 circle(0) 生效 */
+      root.style.setProperty("--wave-glow", "1");
+      root.style.setProperty("--wave-r", "230vmax");
 
-        body.style.transition = "none";
-        commit();
-        void body.offsetWidth; /* 颜色立刻落定，不在圆里继续渐变 */
-        body.style.transition = "";
-        root.style.setProperty("--wave-glow", "1");
-        root.style.setProperty("--wave-r", "230vmax");
-
-        window.setTimeout(function () {
-          root.classList.remove("theme-wave");
-          root.style.background = "";
-          root.style.removeProperty("--wave-r");
-          root.style.removeProperty("--wave-glow");
-        }, 880);
-      } else {
-        /* 收回：当前颜色从全屏缩成一个点，底下的新颜色露出来 */
-        root.style.background = next === "dark" ? "#08090a" : "#f6f2ea";
-
-        root.style.setProperty("--wave-x", Math.round(cx) + "px");
-        root.style.setProperty("--wave-y", Math.round(cy) + "px");
-        root.style.setProperty("--wave-r", "230vmax");
-
-        root.classList.add("theme-wave");
-        void root.offsetWidth; /* 先让满圆生效，视觉上还看不出变化 */
-
-        root.style.setProperty("--wave-glow", "1");
-        root.style.setProperty("--wave-r", "0px");
-
-        window.setTimeout(function () {
-          /* 缩到 0 了，此刻换色并瞬间落定 */
-          body.style.transition = "none";
-          commit();
-          void body.offsetWidth;
-          root.classList.remove("theme-wave");
-          root.style.background = "";
-          root.style.removeProperty("--wave-r");
-          root.style.removeProperty("--wave-glow");
-          body.style.transition = "";
-        }, 860);
-      }
-
+      window.setTimeout(function () {
+        root.classList.remove("theme-wave");
+        root.style.background = "";
+        root.style.removeProperty("--wave-r");
+        root.style.removeProperty("--wave-glow");
+      }, 880);
     });
   }
 
