@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>自检</title>
+<style>body{margin:0;padding:10px;background:#222;color:#fff;font:12px/1.6 monospace}
+iframe{border:0;width:900px;height:240px;display:block}
+pre{margin:8px 0 0;white-space:pre-wrap;color:#8f8}</style></head>
+<body><iframe id="f" src="index.html"></iframe><pre id="out">API=true dark=false
+点击后 dark=true bg=rgb(246, 242, 234)
+再点后 dark=false bg=rgb(246, 242, 234)
+DONE</pre>
+<script>
+var L=[];function log(s){L.push(s);document.getElementById("out").textContent=L.join("\n");}
+var f=document.getElementById("f");
+f.addEventListener("load",function(){setTimeout(function(){
+ try{
+  var d=f.contentDocument,w=f.contentWindow,root=d.documentElement;
+  function bg(){return w.getComputedStyle(d.body).backgroundColor;}
+  log("API=" + (typeof d.startViewTransition === "function") + " dark=" + root.classList.contains("dark"));
+  var btn=d.getElementById("theme-toggle");
+  btn.click();
+  setTimeout(function(){
+    log("点击后 dark=" + root.classList.contains("dark") + " bg=" + bg());
+    btn.click();
+    setTimeout(function(){
+      log("再点后 dark=" + root.classList.contains("dark") + " bg=" + bg());
+      log("DONE");
+    },400);
+  },400);
+ }catch(e){log("ERR " + e.message);}
+},500);});
+</script></body></html>
