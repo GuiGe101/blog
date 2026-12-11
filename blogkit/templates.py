@@ -289,6 +289,113 @@ def stream_item(post: Post, index: int, total: int = 0) -> str:
 </article>"""
 
 
+def heatmap(posts: list[Post], weeks: int = 18) -> str:
+    """最近 N 周的写作热力图，一格一天。"""
+    from datetime import date as _date, timedelta
+
+    counts: dict[str, int] = {}
+    for post in posts:
+        if post.date:
+            counts[post.date] = counts.get(post.date, 0) + 1
+
+    today = _date.today()
+    # 从今天往回对齐到周一
+    start_day = today - timedelta(days=today.weekday() + (weeks - 1) * 7)
+    cells = []
+    for w in range(weeks):
+        col = []
+        for d in range(7):
+            day = start_day + timedelta(days=w * 7 + d)
+            key = day.strftime("%Y-%m-%d")
+            n = counts.get(key, 0)
+            level = 0 if n == 0 else 1 if n == 1 else 2
+            future = day > today
+            cls = "hm-cell" + (f" lv{level}" if not future else " is-future")
+            title = f"{key} 写了 {n} 篇" if n else key
+            col.append(f'<span class="{cls}" title="{title}"></span>')
+        cells.append('<span class="hm-col">' + "".join(col) + "</span>")
+    return '<div class="hm">' + "".join(cells) + "</div>"
+
+
+def about_card(stats: SiteStats, prefix: str = "") -> str:
+    return f"""<section class="widget">
+  <div class="wg-about">
+    <img src="{prefix}assets/avatar.jpg" alt="" width="52" height="52">
+    <div>
+      <strong>{e(SITE_NAME)}</strong>
+      <span>16 岁 · 打瓦 · 写点东西</span>
+    </div>
+  </div>
+  <p class="wg-text">{e(SITE_BIO)}</p>
+  <div class="wg-links">
+    <a href="{prefix}about.html">关于</a>
+    <a href="{prefix}projects.html">项目</a>
+    <a href="{prefix}feed.xml">RSS</a>
+  </div>
+</section>"""
+
+
+def stats_widget(stats: SiteStats, prefix: str = "") -> str:
+    return f"""<section class="widget">
+  <h3 class="wg-h">这一站</h3>
+  <dl class="wg-stats">
+    <div><dt>文章</dt><dd>{stats.posts}</dd></div>
+    <div><dt>天</dt><dd id="run-days" data-start="{START_DATE}">—</dd></div>
+    <div><dt>字</dt><dd>{stats.words}</dd></div>
+    <div><dt>标签</dt><dd>{stats.tags}</dd></div>
+  </dl>
+</section>"""
+
+
+def heat_widget(posts: list[Post]) -> str:
+    return f"""<section class="widget">
+  <h3 class="wg-h">最近写了</h3>
+  {heatmap(posts)}
+  <p class="wg-note">一格一天，越深写得多</p>
+</section>"""
+
+
+def tag_widget(posts: list[Post], prefix: str = "") -> str:
+    groups = by_tag(posts)
+    chips = "".join(
+        f'<a class="wg-tag" href="{prefix}categories.html#tag-{e(tag)}">{e(tag)}'
+        f"<sup>{len(items)}</sup></a>"
+        for tag, items in list(groups.items())[:10]
+    )
+    return f"""<section class="widget">
+  <h3 class="wg-h">标签</h3>
+  <div class="wg-tags">{chips}</div>
+</section>"""
+
+
+def latest_widget(posts: list[Post], prefix: str = "") -> str:
+    rows = "".join(
+        f'<li><a href="{prefix}posts/{e(p.slug)}.html">'
+        f'<span class="wg-date">{e(p.date[5:])}</span>{tt(p.title)}</a></li>'
+        for p in posts[1:5]
+    )
+    return f"""<section class="widget">
+  <h3 class="wg-h">往前翻</h3>
+  <ul class="wg-list">{rows}</ul>
+</section>"""
+
+
+def post_card(post: Post, index: int) -> str:
+    tags = "".join(f"<span>{e(t)}</span>" for t in post.tags[:3])
+    return f"""<article class="post-card">
+  <div class="pc-date" aria-hidden="true">
+    <span class="pc-mm">{e(post.date[5:7])}</span>
+    <span class="pc-dd">{e(post.date[8:10])}</span>
+  </div>
+  <div class="pc-body">
+    <p class="pc-tags">{tags}<span>{e(post.category)}</span></p>
+    <h2><a href="posts/{e(post.slug)}.html">{tt(post.title)}</a></h2>
+    <p class="pc-sum">{e(post.summary)}</p>
+    <p class="pc-meta">{post.minutes} 分钟 · {post.words} 字</p>
+  </div>
+</article>"""
+
+
 def home_page(posts: list[Post], stats: SiteStats) -> str:
     if not posts:
         return shell(
@@ -297,20 +404,36 @@ def home_page(posts: list[Post], stats: SiteStats) -> str:
             '<p class="lede">把第一篇 Markdown 放进 posts/ 就会出现在这里。</p></main>',
             active="home",
         )
-    beats = "".join(stream_item(p, i, len(posts)) for i, p in enumerate(posts))
-    body = f"""{hero_block(posts, stats)}
-<main id="main" class="stream" data-stream>
-  <div class="stream-head">
-    <h2>六件事</h2>
-    <p>往下滚，时间会往前走。</p>
-  </div>
-  {beats}
-  <div class="stream-end">
-    <a class="end-link" href="archive.html">看完整时间轴 {icon("arrow-right")}</a>
-  </div>
-</main>"""
-    return shell(SITE_TITLE, body, active="home", description=SITE_DESC,
-                 canonical="", overlay_bar=True)
+
+    cards = "".join(post_card(p, i) for i, p in enumerate(posts))
+    body = f"""<div class="home">
+  <main id="main" class="home-main">
+    <header class="home-head">
+      <div class="hh-top" data-enter>
+        <img class="hh-face" src="assets/avatar.jpg" alt="" width="48" height="48">
+        <p class="hh-kicker">PERSONAL LOG · SINCE {START_DATE.replace("-", ".")}</p>
+      </div>
+      <h1 class="hh-title" data-enter>{split_chars(SITE_TITLE)}</h1>
+      <p class="hh-sub" data-enter>{e(SITE_SUB)}</p>
+    </header>
+
+    <div class="post-list">
+      {cards}
+    </div>
+
+    <a class="home-more" href="archive.html">看时间轴 {icon("arrow-right")}</a>
+  </main>
+
+  <aside class="home-side" aria-label="站点信息">
+    {about_card(stats)}
+    {stats_widget(stats)}
+    {heat_widget(posts)}
+    {tag_widget(posts)}
+    {latest_widget(posts)}
+  </aside>
+</div>"""
+    return shell(SITE_TITLE, body, active="home", description=SITE_DESC, canonical="",
+                 overlay_bar=False)
 
 
 # ---------------------------------------------------------------- 归档（时间轴）
