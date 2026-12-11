@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>今天把博客推倒重做，为了一个按钮改到半夜 · 归舸</title>
+<meta name="description" content="昨天那版我自己看着挺满意，今天早上打开觉得像手机设置页。于是全推了重做，然后为了一个切换动画折腾到半夜，最后发现卡住我的不是动画本身。">
+<meta name="author" content="GuiGe101">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#08090a">
+<link rel="canonical" href="https://zixuann.top/posts/2026-12-11-rebuild.html">
+<meta property="og:title" content="今天把博客推倒重做，为了一个按钮改到半夜 · 归舸">
+<meta property="og:description" content="昨天那版我自己看着挺满意，今天早上打开觉得像手机设置页。于是全推了重做，然后为了一个切换动画折腾到半夜，最后发现卡住我的不是动画本身。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zixuann.top/posts/2026-12-11-rebuild.html">
+<meta property="og:image" content="https://zixuann.top/assets/avatar.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="归舸" href="../feed.xml">
+<link rel="icon" href="../assets/avatar.jpg" type="image/jpeg">
+<link rel="preload" href="../assets/fonts/noto-serif-sc-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/style.css?v=f94a69e0">
+<script>
+document.documentElement.classList.add('js');
+try {
+  var t = localStorage.getItem('theme') || 'light';
+  if (t === 'light') document.documentElement.classList.add('light');
+} catch (err) {}
+</script>
+</head>
+<body class="is-read" data-count-ns="zixuann.top">
+<a class="skip" href="#main">跳到正文</a>
+<div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+<div class="rail-progress" id="progress" aria-hidden="true"></div>
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <a class="brand" href="../index.html">归舸<span>的大窝</span></a>
+    <nav class="bar-nav" aria-label="主导航"><a class="" href="../index.html">首页</a><a class="" href="../archive.html">时间轴</a><a class="" href="../categories.html">分类</a><a class="" href="../projects.html">项目</a><a class="" href="../about.html">关于</a></nav>
+    <div class="bar-tools">
+      <button class="tool" id="search-open" type="button" aria-label="搜索"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.4"/><path d="m15.8 15.8 3.9 3.9"/></svg></button>
+      <button class="tool tool-theme" id="theme-toggle" type="button" aria-label="切换明暗" aria-pressed="false">
+        <span class="t-icon t-sun"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg></span>
+        <span class="t-icon t-moon"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/></svg></span>
+      </button>
+      <button class="tool burger" id="menu-open" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="drawer" id="drawer" hidden>
+  <button class="drawer-close" id="menu-close" type="button" aria-label="关闭菜单"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6.8 6.8 10.4 10.4M17.2 6.8 6.8 17.2"/></svg></button>
+  <nav aria-label="全站导航"><a href="../index.html">首页</a><a href="../archive.html">时间轴</a><a href="../categories.html">分类</a><a href="../projects.html">项目</a><a href="../about.html">关于</a></nav>
+  <div class="drawer-foot">
+    <a href="../feed.xml">RSS</a>
+    <a href="../index.html">回到首页</a>
+  </div>
+</div>
+<main id="main" class="read">
+  <div class="read-glow" aria-hidden="true" style="--spectrum:radial-gradient(120% 120% at 20% 15%,hsl(13 66% 52%) 0%,hsl(27 60% 34%) 42%,hsl(3 30% 12%) 100%)"></div>
+  <div class="read-main">
+    <header class="read-head">
+      <p class="read-meta">
+        <a class="read-cat" href="../categories.html">思考</a>
+        <time datetime="2026-12-11">2026-12-11</time>
+        <span>1578 字 · 8 分钟</span>
+      </p>
+      <h1 class="read-title shine">今天把博客推倒重做，<wbr>为了一个按钮改到半夜</h1>
+      <p class="read-deck">昨天那版我自己看着挺满意，今天早上打开觉得像手机设置页。于是全推了重做，然后为了一个切换动画折腾到半夜，最后发现卡住我的不是动画本身。</p>
+    </header>
+    <details class="toc-m"><summary>目录<span>6</span></summary><nav class="toc"><span class="toc-cursor" aria-hidden="true"></span><a class="toc-a toc-l2" href="#什么样才算博客">什么样才算博客</a><a class="toc-a toc-l2" href="#那个球">那个球</a><a class="toc-a toc-l2" href="#切换动画改了五遍">切换动画改了五遍</a><a class="toc-a toc-l2" href="#卡住的地方">卡住的地方</a><a class="toc-a toc-l2" href="#上线之后手机是坏的">上线之后手机是坏的</a><a class="toc-a toc-l2" href="#现在长这样">现在长这样</a></nav></details>
+    <article class="prose prose-read"><p>昨天做完那版的时候我觉得挺好。</p>
+<p>深灰底，白色圆角卡片，一行一个标题，右边跟一个小箭头。留白也够，看着克制。</p>
+<p>今天早上打开手机看了一眼，第一反应是这不像博客。</p>
+<p>像设置页。</p>
+<p>一屏一屏往下滑，全是“一行标题加一个箭头”，跟在系统菜单里找开关一样。文章呢，摘要呢，我写的那点东西呢，全被压成了导航项。</p>
+<p>所以推了。</p>
+<h2 id="什么样才算博客">什么样才算博客<a class="heading-link" href="#什么样才算博客" aria-label="链接到 什么样才算博客">#</a></h2>
+<p>我把自己那六篇的标题念了一遍。</p>
+<p>归舸的大窝。这个窝有证了。今日劳动小结。把电脑版 Folia 拧到手机上。这几天的零碎。今天拿了个五杀。</p>
+<p>四篇在讲这个站和这台电脑，一篇技术，一篇游戏。</p>
+<p>这东西给不了人查资料，只能看一个人在干嘛。那就得按时间和密度来排，不能按卡片和箭头。</p>
+<p>改成左边一列，日期摊开，标签列出来，摘要写两行，底下标字数和耗时。右边一栏钉住不动，放头像、几个数、一张写作热力图、标签云、往前翻四篇。</p>
+<p>现在一屏能扫到四五篇，眼睛不用来回跳。</p>
+<h2 id="那个球">那个球<a class="heading-link" href="#那个球" aria-label="链接到 那个球">#</a></h2>
+<p>昨天我给每篇文章右边配了一颗渐变色的球，觉得是设计感。今天越看越不对劲，它不指代任何东西，不表示分类，不表示新，不表示长短，纯粹是个圆放在那儿。</p>
+<p>上午花了两小时重做它。三层环线，中心发光，缓慢旋转，自己看着都挺像样。</p>
+<p>做完还是别扭。删了。</p>
+<p>删掉之后那一屏反而站住了。</p>
+<h2 id="切换动画改了五遍">切换动画改了五遍<a class="heading-link" href="#切换动画改了五遍" aria-label="链接到 切换动画改了五遍">#</a></h2>
+<p>这个事说起来有点丢人。</p>
+<p>我要的效果本来很简单，点一下按钮，新颜色从按钮那里漾开，铺满整个屏幕，像墨滴在纸上洇。</p>
+<p>第一版做出来了，第二天看觉得边缘硬得像刀切的，改成整页淡入淡出。</p>
+<p>淡入淡出又太软，像 PPT 换页。</p>
+<p>改成整页先压暗再亮回来。结果一闪一闪，因为颜色换的那一瞬间页面还没暗透。</p>
+<p>然后是裁剪页面本身，把整页裁成一个圆，从按钮那里扩到全屏。这版视觉上对了。但我手快，在动画没播完的时候又点了一下，颜色当场翻回去，圆还在扩，屏幕已经变白。</p>
+<p>加排队。动画进行中再点，把这次点击记下来，等这一轮播完再执行。</p>
+<p>到这一步才顺。</p>
+<p>中间我试过让它能“收回去”，点一下铺开、再点一下缩回去。做出来比扩张难看十倍，缩到零那一瞬间整页会从深色的圆直接跳成浅色，中间少一帧。删了，两个方向都往外铺。</p>
+<h2 id="卡住的地方">卡住的地方<a class="heading-link" href="#卡住的地方" aria-label="链接到 卡住的地方">#</a></h2>
+<p>改到半夜，鼠标快速划过文章列表的时候，卡片还是一跳一跳。</p>
+<p>我一开始以为是缓动曲线没调好，一直在改那几组数字。改了半天没用。</p>
+<p>后来让人往页面里插了段代码，把每一步的实际数值打出来，才发现问题压根不在动画。</p>
+<p>全屏那层纸纹，我给加了混合模式。它的作用是让米色底看着像张纸。代价是页面上随便哪个像素动一下，浏览器就得把整屏一千多万个像素重新混一遍。鼠标划过卡片，卡片变色，整屏重算。</p>
+<p>第二件事，我给十二个大块文字都挂了 will-change，那是告诉浏览器“这玩意儿马上要动”的提示，挂了就不会撤。十二个图层一直占着显存，文字还因为被提层丢了抗锯齿，静静放着就是虚的。</p>
+<p>第三件，鼠标动的时候每一帧都在问浏览器“这个标题现在在屏幕哪儿”。问一次，浏览器就得把前面所有样式算完才算得出来。</p>
+<p>三件叠一起，六张卡片的悬停变成了整屏级别的重算。</p>
+<p>改完不卡了。</p>
+<p>前面那半天调曲线，全白调。</p>
+<h2 id="上线之后手机是坏的">上线之后手机是坏的<a class="heading-link" href="#上线之后手机是坏的" aria-label="链接到 上线之后手机是坏的">#</a></h2>
+<p>手机上打开，右上角切换明暗的按钮是个空白。位置占着，就是没图标。</p>
+<p>查出来是 inset 这个属性。它的意思是上下左右都贴边，写起来省事，但安卓浏览器不认。不认的后果是两个图标没了参照，塌成 0×0。</p>
+<p>全站七处全换成四个方向分开写。纸纹、搜索遮罩、画布一起修了。</p>
+<p>同一天还发现打开手机菜单的时候，“首页”外面套一个大红框。那是浏览器给键盘焦点画的描边，脚本开菜单时自动把焦点给了第一个链接，框就跟着来了。改成焦点给菜单本身，框没了。</p>
+<h2 id="现在长这样">现在长这样<a class="heading-link" href="#现在长这样" aria-label="链接到 现在长这样">#</a></h2>
+<p>浅色是米色的纸，深色是墨。</p>
+<p>标题用宋体，横细竖粗那种老字体，放在深色底上有印刷品的灰。正文用黑体，看着清楚。</p>
+<p>红色只有一个，用在能点的地方。</p>
+<p>右边那一栏里有一张十八周的热力图，一格一天，写过的那天是红的。现在只亮着六个格子。</p>
+<p>写多了应该会好看点。</p></article>
+    <footer class="read-foot">
+      <div class="tag-row"><a class="tag" href="../categories.html#tag-随笔">随笔</a><a class="tag" href="../categories.html#tag-折腾">折腾</a><a class="tag" href="../categories.html#tag-博客">博客</a></div>
+      <nav class="page-nav"><a class="page-prev" href="2026-11-05-small-fragments.html"><span>前一件</span><strong>今天拿了个五杀，但段位还是青铜</strong></a><span></span></nav>
+    </footer>
+    <section class="next">
+      <h2 class="next-h">接着看</h2>
+      <div class="next-grid"><a class="next-card" href="2026-11-05-small-fragments.html">
+  <span class="next-body"><span class="next-date">2026-11-05</span><strong>今天拿了个五杀，但段位还是青铜</strong></span>
+</a><a class="next-card" href="2026-10-18-day-recap.html">
+  <span class="next-body"><span class="next-date">2026-10-18</span><strong>这几天的零碎：改名、头像、运行天数，还有一次 git 事故</strong></span>
+</a><a class="next-card" href="2026-10-07-work-log.html">
+  <span class="next-body"><span class="next-date">2026-10-07</span><strong>今日劳动小结：把博客从零拧到现在</strong></span>
+</a></div>
+    </section>
+    <section class="talk">
+  <h2 class="talk-h">留言</h2>
+  <p class="talk-note">用 GitHub 账号登录就能写。</p>
+  <script src="https://giscus.app/client.js"
+    data-repo="GuiGe101/blog" data-repo-id="R_kgDOU-a8Mw"
+    data-category="Announcements" data-category-id="DIC_kwDOU-a8M84DHMCl"
+    data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+    data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme"
+    data-lang="zh-CN" crossorigin="anonymous" async></script>
+</section>
+  </div>
+  <aside class="read-rail" aria-label="目录">
+    <p class="rail-title">这一页</p>
+    <nav class="toc" aria-label="本文目录"><span class="toc-cursor" aria-hidden="true"></span><a class="toc-a toc-l2" href="#什么样才算博客">什么样才算博客</a><a class="toc-a toc-l2" href="#那个球">那个球</a><a class="toc-a toc-l2" href="#切换动画改了五遍">切换动画改了五遍</a><a class="toc-a toc-l2" href="#卡住的地方">卡住的地方</a><a class="toc-a toc-l2" href="#上线之后手机是坏的">上线之后手机是坏的</a><a class="toc-a toc-l2" href="#现在长这样">现在长这样</a></nav>
+  </aside>
+</main>
+<button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+  <svg class="tt-svg" viewBox="0 0 44 44" aria-hidden="true">
+    <circle class="tt-track" cx="22" cy="22" r="19"></circle>
+    <circle class="tt-ring" id="tt-ring" cx="22" cy="22" r="19"></circle>
+  </svg>
+  <span class="tt-arrow"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></svg></span>
+</button>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p class="foot-name">归舸的大窝</p>
+    <p class="foot-line">打瓦、想东想西——慢慢记下来</p>
+    <nav class="foot-nav" aria-label="页脚">
+      <a href="../archive.html">归档</a>
+      <a href="../categories.html">分类</a>
+      <a href="../projects.html">项目</a>
+      <a href="../about.html">关于</a>
+      <a href="../feed.xml"><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18.5a1.2 1.2 0 1 0 0-.1Z"/><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/></svg> RSS</a>
+    </nav>
+    <p class="foot-copy">© 2026 归舸 · 最后构建于 2026-12-11 00:00</p>
+  </div>
+</footer>
+
+<div class="search" id="search-modal" hidden>
+  <button class="search-veil" type="button" data-search-close aria-label="关闭"></button>
+  <section class="search-box" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="sr-only">搜索</h2>
+    <div class="search-field">
+      <svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.4"/><path d="m15.8 15.8 3.9 3.9"/></svg>
+      <label class="sr-only" for="search-input">关键词</label>
+      <input id="search-input" type="search" placeholder="找一段记录" autocomplete="off" spellcheck="false">
+      <button class="search-esc" type="button" data-search-close>ESC</button>
+    </div>
+    <div class="search-hits" id="search-results" role="listbox" aria-label="结果"></div>
+  </section>
+</div>
+<script src="../assets/app.js?v=8ef363d4" defer></script>
+</body>
+</html>
