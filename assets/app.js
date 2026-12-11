@@ -848,11 +848,19 @@
         } catch (err) {}
       };
 
-      if (doc.startViewTransition && !reduceMotion) {
-        doc.startViewTransition(commit);
-      } else {
+      if (reduceMotion) {
         commit();
+        return;
       }
+
+      /* 先压暗，在最暗的一刻换色，再亮回来 */
+      root.classList.add("theme-swap");
+      window.setTimeout(function () {
+        commit();
+        window.setTimeout(function () {
+          root.classList.remove("theme-swap");
+        }, 240);
+      }, 150);
     });
   }
 
