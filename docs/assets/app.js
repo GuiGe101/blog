@@ -839,6 +839,8 @@
   }
 
   var themeBtn = doc.getElementById("theme-toggle");
+  var pendingSwitch = false;
+
   if (themeBtn) {
     themeBtn.addEventListener("click", function (event) {
       var next = root.classList.contains("light") ? "dark" : "light";
@@ -859,8 +861,10 @@
         return;
       }
 
+      /* 动画没播完：记下这次点击，等这一轮结束再执行。
+         绝不在这里换色，否则圆还在扩、颜色已经翻回去，就是"闪白" */
       if (root.classList.contains("theme-wave")) {
-        commit();
+        pendingSwitch = true;
         return;
       }
 
@@ -883,6 +887,11 @@
         root.classList.remove("theme-wave");
         root.style.background = "";
         root.style.removeProperty("--wave-r");
+
+        if (pendingSwitch) {
+          pendingSwitch = false;
+          themeBtn.click();
+        }
       }, 760);
     });
   }
