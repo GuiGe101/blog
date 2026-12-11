@@ -107,7 +107,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 body::after {
   content: "";
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 1;
   pointer-events: none;
   opacity: 0.045;
@@ -755,11 +758,15 @@ html.motion .widget.is-in {
 .tool-theme {
   position: relative;
   overflow: hidden;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
 }
 
+/* 两个图标叠在同一个格子里，不依赖绝对定位 */
 .tool-theme .t-icon {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
   display: grid;
   place-items: center;
   transition:
@@ -837,7 +844,10 @@ body:not(.is-read) .rail-progress { display: none; }
 
 .hero-canvas {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%; height: 100%;
   opacity: 0.72;
   pointer-events: none;
@@ -2031,12 +2041,18 @@ html.motion [data-axis] .node.is-in {
 
 /* ---------- 搜索 ---------- */
 
-.search { position: fixed; inset: 0; z-index: 120; }
+.search { position: fixed; top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0; z-index: 120; }
 .search[hidden] { display: none; }
 
 .search-veil {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   background: rgba(0, 0, 0, 0.58);
   -webkit-backdrop-filter: blur(6px);
@@ -2137,7 +2153,10 @@ html.motion [data-axis] .node.is-in {
 
 .drawer {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 110;
   display: flex;
   flex-direction: column;
@@ -2189,11 +2208,14 @@ html.motion [data-axis] .node.is-in {
 
 .drawer a.is-on { color: var(--accent-bright); }
 
-.drawer a:focus-visible,
-.drawer a:focus {
+.drawer a:focus-visible {
   outline: 2px solid var(--accent-bright);
   outline-offset: 8px;
-  border-radius: 2px;
+  border-radius: 4px;
+}
+
+.drawer:focus {
+  outline: none;
 }
 
 .drawer-foot {
@@ -2267,7 +2289,10 @@ html.theme-wave {
 
 .tt-svg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   transform: rotate(-90deg);
