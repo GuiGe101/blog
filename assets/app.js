@@ -321,7 +321,9 @@
   }
 
   doc.querySelectorAll("[data-count]").forEach(function (el, i) {
-    window.setTimeout(function () { countUp(el); }, 620 + i * 90);
+    /* 先归零，再滚上去；否则会先看到目标值、再跳回 0 */
+    el.textContent = "0";
+    window.setTimeout(function () { countUp(el); }, 380 + i * 80);
   });
 
   ["days", "run-days"].forEach(function (id, index) {
