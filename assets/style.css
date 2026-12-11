@@ -27,6 +27,7 @@
   --pad: clamp(20px, 5vw, 72px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-mid: cubic-bezier(0.33, 1, 0.48, 1);
 }
 
 html.light {
@@ -109,14 +110,12 @@ body::after {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.5;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.055'/></svg>");
-  mix-blend-mode: multiply;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='1'/></svg>");
 }
 
 html.dark body::after {
-  mix-blend-mode: screen;
-  opacity: 0.28;
+  opacity: 0.038;
 }
 
 /* ---------- 光标跟随光 ---------- */
@@ -330,8 +329,10 @@ body {
   margin-top: 28px;
   font-size: 14px;
   color: var(--accent-bright);
-  transition: gap 0.3s var(--ease);
 }
+
+.home-more .i { transition: transform 0.26s var(--ease-mid); }
+.home-more:hover .i { transform: translate3d(6px, 0, 0); }
 
 .home-more:hover { gap: 14px; }
 
@@ -547,25 +548,45 @@ html.dark .h1.shine {
 
 .post-card {
   position: relative;
-  padding-left: 0;
-  transition: padding-left 0.45s var(--ease-out), background-color 0.3s var(--ease);
+  padding-left: 20px;
+  --shift: 0px;
+  transition: background-color 0.22s var(--ease-mid);
 }
 
+/* 红条：落在 20px 槽位里，从中心展开，永远不压字 */
 .post-card::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 18%;
-  bottom: 18%;
+  left: 5px;
+  top: 50%;
   width: 2px;
+  height: 72%;
+  border-radius: 1px;
   background: var(--accent);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 0.45s var(--ease-out);
+  transform: translate3d(0, -50%, 0) scaleY(0);
+  transform-origin: center;
+  transition: transform 0.26s var(--ease-mid);
 }
 
-.post-card:hover { padding-left: 14px; }
-.post-card:hover::before { transform: scaleY(1); }
+.post-card:hover::before {
+  transform: translate3d(var(--shift), -50%, 0) scaleY(1);
+}
+
+/* 只位移 transform，不碰布局；位移量和红条共用 --shift */
+.post-card .pc-date,
+.post-card .pc-body {
+  transition: transform 0.26s var(--ease-mid);
+}
+
+.post-card:hover {
+  --shift: 6px;
+  background: color-mix(in srgb, var(--ink) 2.5%, transparent);
+}
+
+.post-card:hover .pc-date,
+.post-card:hover .pc-body {
+  transform: translate3d(var(--shift), 0, 0);
+}
 
 .post-card:hover .pc-dd { color: var(--accent-bright); }
 
@@ -595,7 +616,12 @@ html.motion .widget.is-in {
 /* ---------- 入场：对焦 ---------- */
 
 .hh-title {
-  animation: focus-in 1.3s var(--ease-out) 0.12s both;
+  animation: enter-up 1.05s var(--ease-out) 0.16s both, focus-blur 1.3s var(--ease-out) 0.16s both;
+}
+
+@keyframes focus-blur {
+  from { filter: blur(12px); }
+  to { filter: blur(0); }
 }
 
 @keyframes focus-in {
@@ -611,13 +637,8 @@ html.motion .widget.is-in {
   }
 }
 
-.hh-top,
-.hh-sub {
-  animation: soft-in 1s var(--ease-out) both;
-}
-
-.hh-top { animation-delay: 0.02s; }
-.hh-sub { animation-delay: 0.5s; }
+.hh-top { animation: enter-up 0.8s var(--ease-out) 0.02s both; }
+.hh-sub { animation: enter-up 0.9s var(--ease-out) 0.42s both; }
 
 @keyframes soft-in {
   from { opacity: 0; transform: translateY(10px); }
@@ -655,9 +676,9 @@ html.motion .widget.is-in {
 
 .bar.is-stuck,
 .bar-overlay {
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border-bottom-color: var(--line);
 }
 
@@ -742,11 +763,13 @@ html.light .t-moon { display: block; }
 .rail-progress {
   position: fixed;
   top: 0; left: 0;
-  height: 2px; width: 0;
+  height: 2px;
+  width: 100%;
   background: var(--accent);
   z-index: 80;
   pointer-events: none;
-  transition: width 0.1s linear;
+  transform: scaleX(0);
+  transform-origin: left center;
 }
 body:not(.is-read) .rail-progress { display: none; }
 
@@ -1690,9 +1713,11 @@ html.motion [data-axis] .node.is-in {
 
 .next-card:hover {
   border-color: var(--line-2);
-  transform: translateY(-2px);
   background: var(--bg-2);
 }
+
+.next-body { transition: transform 0.24s var(--ease-mid); }
+.next-card:hover .next-body { transform: translate3d(0, -2px, 0); }
 .next-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
 .next-date {
@@ -2222,4 +2247,22 @@ html.light .hero-glow { opacity: 0.5; }
   body { background: #fff; color: #000; }
   .prose { max-width: none; }
   .read { display: block; }
+}
+
+/* ---------- 重绘隔离 ---------- */
+
+.post-card,
+.widget,
+.node,
+.next-card {
+  contain: layout paint style;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-card:hover .pc-date,
+  .post-card:hover .pc-body,
+  .next-card:hover .next-body,
+  .home-more:hover .i {
+    transform: none;
+  }
 }
