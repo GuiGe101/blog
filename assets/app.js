@@ -435,6 +435,45 @@
     });
   });
 
+  /* ---------------- 手机抽屉 ---------------- */
+
+  (function drawer() {
+    var panel = doc.getElementById("drawer");
+    var openBtn = doc.getElementById("menu-open");
+    var closeBtn = doc.getElementById("menu-close");
+    if (!panel || !openBtn) return;
+
+    function open() {
+      panel.hidden = false;
+      openBtn.setAttribute("aria-expanded", "true");
+      body.style.overflow = "hidden";
+      var first = panel.querySelector("a");
+      if (first) first.focus({ preventScroll: true });
+    }
+
+    function close() {
+      panel.hidden = true;
+      openBtn.setAttribute("aria-expanded", "false");
+      body.style.overflow = "";
+      openBtn.focus({ preventScroll: true });
+    }
+
+    openBtn.addEventListener("click", open);
+    if (closeBtn) closeBtn.addEventListener("click", close);
+
+    panel.addEventListener("click", function (event) {
+      if (event.target === panel) close();
+    });
+
+    doc.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !panel.hidden) close();
+    });
+
+    window.matchMedia("(min-width: 721px)").addEventListener("change", function (e) {
+      if (e.matches && !panel.hidden) close();
+    });
+  })();
+
   /* ---------------- 搜索 ---------------- */
 
   (function search() {
