@@ -231,16 +231,7 @@ body:not(.is-read) .rail-progress { display: none; }
 }
 
 .hero-glow {
-  position: absolute;
-  left: 66%;
-  top: 46%;
-  width: min(90vw, 1050px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 58%);
-  filter: blur(60px);
-  pointer-events: none;
-  opacity: 0.38;
+  display: none;
 }
 
 .hero-in {
@@ -261,8 +252,8 @@ body:not(.is-read) .rail-progress { display: none; }
   align-items: center;
   gap: 12px;
   margin: 0 0 30px;
-  font-size: 10.5px;
-  letter-spacing: 0.26em;
+  font-size: 11px;
+  letter-spacing: 0.22em;
   color: var(--ink-3);
   text-transform: uppercase;
 }
@@ -342,7 +333,7 @@ body:not(.is-read) .rail-progress { display: none; }
 }
 
 .hero-stats dt {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -470,6 +461,7 @@ body:not(.is-read) .rail-progress { display: none; }
 .beat-date {
   display: flex;
   flex-direction: column;
+  align-self: baseline;
   font-family: var(--serif);
   font-variant-numeric: tabular-nums;
   line-height: 0.88;
@@ -516,6 +508,7 @@ body:not(.is-read) .rail-progress { display: none; }
   font-family: var(--serif);
   font-size: clamp(23px, 2.9vw, 38px);
   line-height: 1.28;
+  max-width: 20em;
   font-weight: 700;
   letter-spacing: -0.01em;
   max-width: var(--measure);
@@ -539,7 +532,7 @@ body:not(.is-read) .rail-progress { display: none; }
 
 .beat-sum {
   margin: 18px 0 0;
-  max-width: 46ch;
+  max-width: var(--measure);
   color: var(--ink-2);
   font-size: 15px;
   line-height: 1.85;
@@ -683,8 +676,8 @@ html.motion [data-beat].is-in .beat-body {
   display: grid;
   grid-template-columns: 24px 62px minmax(0, 1fr);
   gap: 14px;
-  align-items: center;
-  padding: 13px 0;
+  align-items: baseline;
+  padding: 14px 0;
 }
 
 .node-dot {
@@ -957,12 +950,12 @@ html.motion [data-axis] .node.is-in {
 
 .read {
   position: relative;
-  max-width: var(--wrap);
+  max-width: calc(var(--measure) + 250px + 72px + var(--pad) * 2);
   margin: 0 auto;
   padding: clamp(56px, 10vh, 110px) var(--pad) clamp(80px, 14vh, 150px);
   display: grid;
   grid-template-columns: minmax(0, var(--measure)) 250px;
-  gap: clamp(32px, 5vw, 64px);
+  gap: 72px;
   justify-content: space-between;
   align-items: start;
 }
@@ -1022,6 +1015,7 @@ html.motion [data-axis] .node.is-in {
   font-size: 17px;
   line-height: 1.85;
   max-width: var(--measure);
+  text-wrap: pretty;
 }
 
 .prose-read { margin-top: clamp(44px, 7vh, 76px); }
@@ -1123,6 +1117,7 @@ html.motion [data-axis] .node.is-in {
 /* 右栏目录：宽、能滚、底部有渐隐 */
 
 .read-rail {
+  min-width: 0;
   position: sticky;
   top: calc(var(--bar-h) + 28px);
   max-height: calc(100svh - var(--bar-h) - 72px);
@@ -1274,6 +1269,14 @@ html.motion [data-axis] .node.is-in {
   max-width: var(--wrap);
   margin: 0 auto;
   padding: clamp(44px, 8vh, 90px) var(--pad) clamp(32px, 6vh, 60px);
+}
+
+.foot-in::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: 0 0 clamp(36px, 6vh, 72px);
+  background: var(--line);
 }
 
 .foot-name { margin: 0; font-family: var(--serif); font-size: 18px; font-weight: 700; }
@@ -1455,6 +1458,13 @@ html.motion [data-axis] .node.is-in {
 
 .drawer a.is-on { color: var(--accent-bright); }
 
+.drawer a:focus-visible,
+.drawer a:focus {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 8px;
+  border-radius: 2px;
+}
+
 .drawer-foot {
   margin-top: 34px;
   display: flex;
@@ -1529,7 +1539,7 @@ html.motion [data-axis] .node.is-in {
     order: 3;
   }
 
-  .hero-in { gap: 10px; align-items: center; }
+  .hero-in { gap: 10px; align-items: flex-start; }
   .hero-title { font-size: clamp(44px, 12vw, 70px); display: block; }
   .hero-rule { display: none; }
   .hero-stats { justify-content: flex-start; }
@@ -1564,6 +1574,9 @@ html.motion [data-axis] .node.is-in {
 }
 
 /* ---------- 动效偏好 ---------- */
+
+html.light .hero-canvas { display: none; }
+html.light .hero-glow { opacity: 0.5; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
