@@ -189,136 +189,19 @@
   });
 
   /* 运行天数 */
-  var daysEl = doc.getElementById("days");
-  if (daysEl) {
-    var startStr = daysEl.getAttribute("data-start");
-    if (startStr) {
-      var begun = new Date(startStr + "T00:00:00");
-      var days = Math.max(1, Math.floor((Date.now() - begun.getTime()) / 86400000) + 1);
-      daysEl.setAttribute("data-count", String(days));
-      window.setTimeout(function () {
-        countUp(daysEl);
-      }, 820);
-    }
-  }
-
-
-  /* ---------------- 光标跟随光 ---------------- */
-
-  (function cursorGlow() {
-    var glow = doc.getElementById("cursor-glow");
-    if (!glow || reduceMotion) return;
-    if (window.matchMedia("(hover: none)").matches) return;
-
-    var tx = window.innerWidth / 2;
-    var ty = window.innerHeight / 2;
-    var x = tx;
-    var y = ty;
-    var raf = 0;
-    var running = false;
-
-    function loop() {
-      x += (tx - x) * 0.14;
-      y += (ty - y) * 0.14;
-      glow.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
-      if (Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5) {
-        raf = window.requestAnimationFrame(loop);
-      } else {
-        running = false;
-      }
-    }
-
-    window.addEventListener(
-      "pointermove",
-      function (event) {
-        tx = event.clientX;
-        ty = event.clientY;
-        body.classList.add("has-cursor");
-        if (!running) {
-          running = true;
-          raf = window.requestAnimationFrame(loop);
-        }
-      },
-      { passive: true }
-    );
-
-    doc.addEventListener("pointerleave", function () {
-      body.classList.remove("has-cursor");
-    });
-
-    doc.addEventListener("visibilitychange", function () {
-      if (doc.hidden) {
-        window.cancelAnimationFrame(raf);
-        running = false;
-      }
-    });
-  })();
-
-
-  /* ---------------- 首屏视差 ---------------- */
-
-  (function heroParallax() {
-    if (reduceMotion) return;
-    var hero = doc.querySelector(".hero");
-    if (!hero) return;
-
-    var name = hero.querySelector(".hero-name");
-    var sub = hero.querySelector(".hero-sub");
-    var intro = hero.querySelector(".hero-intro");
-    var lower = hero.querySelector(".hero-lower");
-    var top = hero.querySelector(".hero-top");
-    var rule = hero.querySelector(".hero-rule");
-    if (!name) return;
-
-    var ticking = false;
-
-    function update() {
-      var y = window.scrollY || 0;
-      var h = window.innerHeight || 1;
-      if (y > h * 1.1) {
-        ticking = false;
-        return;
-      }
-      var p = Math.min(y / h, 1);
-
-      name.style.transform = "translate3d(0," + (-p * 90).toFixed(1) + "px,0)";
-      name.style.opacity = String(Math.max(0, 1 - p * 1.25));
-
-      if (top) {
-        top.style.transform = "translate3d(0," + (-p * 44).toFixed(1) + "px,0)";
-        top.style.opacity = String(Math.max(0, 1 - p * 1.6));
-      }
-      if (sub) {
-        sub.style.transform = "translate3d(0," + (-p * 56).toFixed(1) + "px,0)";
-        sub.style.opacity = String(Math.max(0, 1 - p * 1.5));
-      }
-      if (intro) {
-        intro.style.transform = "translate3d(0," + (-p * 34).toFixed(1) + "px,0)";
-        intro.style.opacity = String(Math.max(0, 1 - p * 1.4));
-      }
-      if (rule) {
-        rule.style.transform = "scaleX(" + Math.max(0, 1 - p * 0.9).toFixed(3) + ")";
-      }
-      if (lower) {
-        lower.style.transform = "translate3d(0," + (p * 26).toFixed(1) + "px,0)";
-        lower.style.opacity = String(Math.max(0, 1 - p * 0.9));
-      }
-
-      ticking = false;
-    }
-
-    window.addEventListener(
-      "scroll",
-      function () {
-        if (!ticking) {
-          ticking = true;
-          window.requestAnimationFrame(update);
-        }
-      },
-      { passive: true }
-    );
-    update();
-  })();
+  /* 首屏和侧栏都可能有天数，一起处理 */
+  ["days", "run-days"].forEach(function (id, index) {
+    var el = doc.getElementById(id);
+    if (!el) return;
+    var startStr = el.getAttribute("data-start");
+    if (!startStr) return;
+    var begun = new Date(startStr + "T00:00:00");
+    var days = Math.max(1, Math.floor((Date.now() - begun.getTime()) / 86400000) + 1);
+    el.setAttribute("data-count", String(days));
+    window.setTimeout(function () {
+      countUp(el);
+    }, 700 + index * 100);
+  });
 
   /* ---------------- 滚动进场 ---------------- */
 

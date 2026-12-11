@@ -19,7 +19,7 @@
 <link rel="icon" href="assets/avatar.jpg" type="image/jpeg">
 <link rel="preload" href="assets/fonts/noto-serif-sc-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/style.css?v=1852d1fa">
+<link rel="stylesheet" href="assets/style.css?v=2869cf7a">
 <script>
 document.documentElement.classList.add('js');
 try {
@@ -32,7 +32,7 @@ try {
 <a class="skip" href="#main">跳到正文</a>
 <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
 <div class="rail-progress" id="progress" aria-hidden="true"></div>
-<header class="bar bar-overlay" id="bar">
+<header class="bar" id="bar">
   <div class="bar-in">
     <a class="brand" href="index.html">归舸<span>的大窝</span></a>
     <nav class="bar-nav" aria-label="主导航"><a class=" is-on" href="index.html" aria-current="page">首页</a><a class="" href="archive.html">时间轴</a><a class="" href="categories.html">分类</a><a class="" href="projects.html">项目</a><a class="" href="about.html">关于</a></nav>
@@ -53,133 +53,130 @@ try {
     <a href="index.html">回到首页</a>
   </div>
 </div>
-<section class="hero" id="top">
-  <canvas class="hero-canvas" id="ink" aria-hidden="true"></canvas>
-  <div class="hero-glow" aria-hidden="true"></div>
-  <div class="hero-in">
-    <div class="hero-top" data-enter>
-      <img class="hero-face" src="assets/avatar.jpg" alt="" width="56" height="56">
-      <p class="hero-kicker">PERSONAL LOG · SINCE 2026.10.06</p>
-    </div>
-    <h1 class="hero-title" data-enter>
-      <span class="hero-name"><span class="ch" style="--i:0">归</span><span class="ch" style="--i:1">舸</span><span class="ch" style="--i:2">的</span><span class="ch" style="--i:3">大</span><span class="ch" style="--i:4">窝</span></span>
-      <span class="hero-rule" aria-hidden="true"></span>
-    </h1>
-    <p class="hero-sub" data-enter>
-      <span class="typed" data-typed="打瓦、想东想西——慢慢记下来"></span><span class="caret" aria-hidden="true"></span>
-    </p>
-    <p class="hero-intro" data-enter>16 岁，打无畏契约、偶尔想东想西。这里慢慢同步生活、技术和灵感。</p>
-    <div class="hero-lower" data-enter>
-      <dl class="hero-stats">
-        <div><dt>记录</dt><dd data-count="6">6</dd></div>
-        <div><dt>天</dt><dd id="days" data-start="2026-10-06">—</dd></div>
-        <div><dt>分类</dt><dd data-count="2">2</dd></div>
-        <div><dt>字</dt><dd data-count="13977">13977</dd></div>
-      </dl>
-      <a class="hero-cta" href="posts/2026-11-05-small-fragments.html"><span>最近一件</span><strong>今天拿了个五杀，但段位还是青铜</strong><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
-    </div>
+<div class="home">
+  <main id="main" class="home-main">
+    <header class="home-head">
+      <div class="hh-top" data-enter>
+        <img class="hh-face" src="assets/avatar.jpg" alt="" width="48" height="48">
+        <p class="hh-kicker">PERSONAL LOG · SINCE 2026.10.06</p>
+      </div>
+      <h1 class="hh-title" data-enter><span class="ch" style="--i:0">归</span><span class="ch" style="--i:1">舸</span><span class="ch" style="--i:2">的</span><span class="ch" style="--i:3">大</span><span class="ch" style="--i:4">窝</span></h1>
+      <p class="hh-sub" data-enter>打瓦、想东想西——慢慢记下来</p>
+    </header>
+
+    <div class="post-list">
+      <article class="post-card">
+  <div class="pc-date" aria-hidden="true">
+    <span class="pc-mm">11</span>
+    <span class="pc-dd">05</span>
   </div>
-</section>
-<main id="main" class="stream" data-stream>
-  <div class="stream-head">
-    <h2>六件事</h2>
-    <p>往下滚，时间会往前走。</p>
+  <div class="pc-body">
+    <p class="pc-tags"><span>随笔</span><span>生活</span><span>游戏</span><span>思考</span></p>
+    <h2><a href="posts/2026-11-05-small-fragments.html">今天拿了个五杀，<wbr>但段位还是青铜</a></h2>
+    <p class="pc-sum">今天拿了个五杀，段位却还是卡在青铜。除此之外，还在等小狐狸上线，也有一个女孩子愿意陪我打游戏。</p>
+    <p class="pc-meta">2 分钟 · 605 字</p>
   </div>
-  <article class="beat" data-beat data-index="0">
-  <div class="beat-grid">
-    <div class="beat-date" aria-hidden="true">
-      <span class="beat-mm">11</span>
-      <span class="beat-dd">05</span>
-      <span class="beat-yy">2026</span>
-    </div>
-    <div class="beat-body">
-      <p class="beat-tags"><span>随笔</span><span>生活</span><span>思考</span><span>2 分钟</span></p>
-      <h2><a href="posts/2026-11-05-small-fragments.html">今天拿了个五杀，<wbr>但段位还是青铜</a></h2>
-      <p class="beat-sum">今天拿了个五杀，段位却还是卡在青铜。除此之外，还在等小狐狸上线，也有一个女孩子愿意陪我打游戏。</p>
-      <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
-    </div>
-    <div class="beat-index" aria-hidden="true"><span class="bi-now">01</span><span class="bi-line"></span><span class="bi-all">06</span></div>
+</article><article class="post-card">
+  <div class="pc-date" aria-hidden="true">
+    <span class="pc-mm">10</span>
+    <span class="pc-dd">18</span>
   </div>
-</article><article class="beat" data-beat data-index="1">
-  <div class="beat-grid">
-    <div class="beat-date" aria-hidden="true">
-      <span class="beat-mm">10</span>
-      <span class="beat-dd">18</span>
-      <span class="beat-yy">2026</span>
-    </div>
-    <div class="beat-body">
-      <p class="beat-tags"><span>随笔</span><span>劳动小结</span><span>思考</span><span>55 分钟</span></p>
-      <h2><a href="posts/2026-10-18-day-recap.html">这几天的零碎：<wbr>改名、<wbr>头像、<wbr>运行天数，<wbr>还有一次 git 事故</a></h2>
-      <p class="beat-sum">不重复以前写过的搭站过程。只记 10 月 12 日之后到今天的新事：站名、头像、简介文案、阅读时长、运行天数实时化，以及一次本地仓库丢失后的覆盖发布。写得很细，当存档用。</p>
-      <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
-    </div>
-    <div class="beat-index" aria-hidden="true"><span class="bi-now">02</span><span class="bi-line"></span><span class="bi-all">06</span></div>
+  <div class="pc-body">
+    <p class="pc-tags"><span>随笔</span><span>劳动小结</span><span>思考</span></p>
+    <h2><a href="posts/2026-10-18-day-recap.html">这几天的零碎：<wbr>改名、<wbr>头像、<wbr>运行天数，<wbr>还有一次 git 事故</a></h2>
+    <p class="pc-sum">不重复以前写过的搭站过程。只记 10 月 12 日之后到今天的新事：站名、头像、简介文案、阅读时长、运行天数实时化，以及一次本地仓库丢失后的覆盖发布。写得很细，当存档用。</p>
+    <p class="pc-meta">55 分钟 · 9943 字</p>
   </div>
-</article><article class="beat" data-beat data-index="2">
-  <div class="beat-grid">
-    <div class="beat-date" aria-hidden="true">
-      <span class="beat-mm">10</span>
-      <span class="beat-dd">12</span>
-      <span class="beat-yy">2026</span>
-    </div>
-    <div class="beat-body">
-      <p class="beat-tags"><span>技术</span><span>Folia</span><span>技术</span><span>12 分钟</span></p>
-      <h2><a href="posts/2026-10-12-folia-android-port.html">把电脑版 Folia 拧到手机上：<wbr>一天的移植记录</a></h2>
-      <p class="beat-sum">电脑上的 Folia 0.7.18 有队列拼贴，手机上还是旧壳。今天干脆直接拿官方源码重打 Android 包，把独立网易、触控播放条、全屏白条这些都拧了一遍。署名：舸。</p>
-      <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
-    </div>
-    <div class="beat-index" aria-hidden="true"><span class="bi-now">03</span><span class="bi-line"></span><span class="bi-all">06</span></div>
+</article><article class="post-card">
+  <div class="pc-date" aria-hidden="true">
+    <span class="pc-mm">10</span>
+    <span class="pc-dd">12</span>
   </div>
-</article><article class="beat" data-beat data-index="3">
-  <div class="beat-grid">
-    <div class="beat-date" aria-hidden="true">
-      <span class="beat-mm">10</span>
-      <span class="beat-dd">07</span>
-      <span class="beat-yy">2026</span>
-    </div>
-    <div class="beat-body">
-      <p class="beat-tags"><span>随笔</span><span>劳动小结</span><span>思考</span><span>41 分钟</span></p>
-      <h2><a href="posts/2026-10-07-work-log.html">今日劳动小结：<wbr>把博客从零拧到现在</a></h2>
-      <p class="beat-sum">从 init 到改副标题、删友链、调阅读时长，再到评论系统和部署。今天一整天都在折腾这个站，记一笔。</p>
-      <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
-    </div>
-    <div class="beat-index" aria-hidden="true"><span class="bi-now">04</span><span class="bi-line"></span><span class="bi-all">06</span></div>
+  <div class="pc-body">
+    <p class="pc-tags"><span>技术</span><span>Folia</span><span>Android</span><span>技术</span></p>
+    <h2><a href="posts/2026-10-12-folia-android-port.html">把电脑版 Folia 拧到手机上：<wbr>一天的移植记录</a></h2>
+    <p class="pc-sum">电脑上的 Folia 0.7.18 有队列拼贴，手机上还是旧壳。今天干脆直接拿官方源码重打 Android 包，把独立网易、触控播放条、全屏白条这些都拧了一遍。署名：舸。</p>
+    <p class="pc-meta">12 分钟 · 1352 字</p>
   </div>
-</article><article class="beat" data-beat data-index="4">
-  <div class="beat-grid">
-    <div class="beat-date" aria-hidden="true">
-      <span class="beat-mm">10</span>
-      <span class="beat-dd">07</span>
-      <span class="beat-yy">2026</span>
-    </div>
-    <div class="beat-body">
-      <p class="beat-tags"><span>随笔</span><span>域名</span><span>思考</span><span>3 分钟</span></p>
-      <h2><a href="posts/2026-10-07-domain-cert.html">这个窝，<wbr>有证了</a></h2>
-      <p class="beat-sum">域名证书打印出来了。zixuann.top，从 2026 年 6 月 5 日起，到 2027 年 6 月 5 日。</p>
-      <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
-    </div>
-    <div class="beat-index" aria-hidden="true"><span class="bi-now">05</span><span class="bi-line"></span><span class="bi-all">06</span></div>
+</article><article class="post-card">
+  <div class="pc-date" aria-hidden="true">
+    <span class="pc-mm">10</span>
+    <span class="pc-dd">07</span>
   </div>
-</article><article class="beat" data-beat data-index="5">
-  <div class="beat-grid">
-    <div class="beat-date" aria-hidden="true">
-      <span class="beat-mm">10</span>
-      <span class="beat-dd">06</span>
-      <span class="beat-yy">2026</span>
-    </div>
-    <div class="beat-body">
-      <p class="beat-tags"><span>随笔</span><span>首页</span><span>思考</span><span>18 分钟</span></p>
-      <h2><a href="posts/2026-10-06-hello.html">归舸的大窝</a></h2>
-      <p class="beat-sum">想开这个站挺久了。以前写的东西散在各处，干脆认真记一下——这里慢慢同步技术、生活，和一些还没想完的想法。</p>
-      <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
-    </div>
-    <div class="beat-index" aria-hidden="true"><span class="bi-now">06</span><span class="bi-line"></span><span class="bi-all">06</span></div>
+  <div class="pc-body">
+    <p class="pc-tags"><span>随笔</span><span>劳动小结</span><span>思考</span></p>
+    <h2><a href="posts/2026-10-07-work-log.html">今日劳动小结：<wbr>把博客从零拧到现在</a></h2>
+    <p class="pc-sum">从 init 到改副标题、删友链、调阅读时长，再到评论系统和部署。今天一整天都在折腾这个站，记一笔。</p>
+    <p class="pc-meta">41 分钟 · 1321 字</p>
+  </div>
+</article><article class="post-card">
+  <div class="pc-date" aria-hidden="true">
+    <span class="pc-mm">10</span>
+    <span class="pc-dd">07</span>
+  </div>
+  <div class="pc-body">
+    <p class="pc-tags"><span>随笔</span><span>域名</span><span>思考</span></p>
+    <h2><a href="posts/2026-10-07-domain-cert.html">这个窝，<wbr>有证了</a></h2>
+    <p class="pc-sum">域名证书打印出来了。zixuann.top，从 2026 年 6 月 5 日起，到 2027 年 6 月 5 日。</p>
+    <p class="pc-meta">3 分钟 · 382 字</p>
+  </div>
+</article><article class="post-card">
+  <div class="pc-date" aria-hidden="true">
+    <span class="pc-mm">10</span>
+    <span class="pc-dd">06</span>
+  </div>
+  <div class="pc-body">
+    <p class="pc-tags"><span>随笔</span><span>首页</span><span>思考</span></p>
+    <h2><a href="posts/2026-10-06-hello.html">归舸的大窝</a></h2>
+    <p class="pc-sum">想开这个站挺久了。以前写的东西散在各处，干脆认真记一下——这里慢慢同步技术、生活，和一些还没想完的想法。</p>
+    <p class="pc-meta">18 分钟 · 374 字</p>
   </div>
 </article>
-  <div class="stream-end">
-    <a class="end-link" href="archive.html">看完整时间轴 <svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    </div>
+
+    <a class="home-more" href="archive.html">看时间轴 <svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+  </main>
+
+  <aside class="home-side" aria-label="站点信息">
+    <section class="widget">
+  <div class="wg-about">
+    <img src="assets/avatar.jpg" alt="" width="52" height="52">
+    <div>
+      <strong>归舸</strong>
+      <span>16 岁 · 打瓦 · 写点东西</span>
+    </div>
   </div>
-</main>
+  <p class="wg-text">16 岁，打无畏契约、偶尔想东想西。这里慢慢同步生活、技术和灵感。</p>
+  <div class="wg-links">
+    <a href="about.html">关于</a>
+    <a href="projects.html">项目</a>
+    <a href="feed.xml">RSS</a>
+  </div>
+</section>
+    <section class="widget">
+  <h3 class="wg-h">这一站</h3>
+  <dl class="wg-stats">
+    <div><dt>文章</dt><dd>6</dd></div>
+    <div><dt>天</dt><dd id="run-days" data-start="2026-10-06">—</dd></div>
+    <div><dt>字</dt><dd>13977</dd></div>
+    <div><dt>标签</dt><dd>9</dd></div>
+  </dl>
+</section>
+    <section class="widget">
+  <h3 class="wg-h">最近写了</h3>
+  <div class="hm"><span class="hm-col"><span class="hm-cell lv0" title="2026-08-10"></span><span class="hm-cell lv0" title="2026-08-11"></span><span class="hm-cell lv0" title="2026-08-12"></span><span class="hm-cell lv0" title="2026-08-13"></span><span class="hm-cell lv0" title="2026-08-14"></span><span class="hm-cell lv0" title="2026-08-15"></span><span class="hm-cell lv0" title="2026-08-16"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-08-17"></span><span class="hm-cell lv0" title="2026-08-18"></span><span class="hm-cell lv0" title="2026-08-19"></span><span class="hm-cell lv0" title="2026-08-20"></span><span class="hm-cell lv0" title="2026-08-21"></span><span class="hm-cell lv0" title="2026-08-22"></span><span class="hm-cell lv0" title="2026-08-23"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-08-24"></span><span class="hm-cell lv0" title="2026-08-25"></span><span class="hm-cell lv0" title="2026-08-26"></span><span class="hm-cell lv0" title="2026-08-27"></span><span class="hm-cell lv0" title="2026-08-28"></span><span class="hm-cell lv0" title="2026-08-29"></span><span class="hm-cell lv0" title="2026-08-30"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-08-31"></span><span class="hm-cell lv0" title="2026-09-01"></span><span class="hm-cell lv0" title="2026-09-02"></span><span class="hm-cell lv0" title="2026-09-03"></span><span class="hm-cell lv0" title="2026-09-04"></span><span class="hm-cell lv0" title="2026-09-05"></span><span class="hm-cell lv0" title="2026-09-06"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-09-07"></span><span class="hm-cell lv0" title="2026-09-08"></span><span class="hm-cell lv0" title="2026-09-09"></span><span class="hm-cell lv0" title="2026-09-10"></span><span class="hm-cell lv0" title="2026-09-11"></span><span class="hm-cell lv0" title="2026-09-12"></span><span class="hm-cell lv0" title="2026-09-13"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-09-14"></span><span class="hm-cell lv0" title="2026-09-15"></span><span class="hm-cell lv0" title="2026-09-16"></span><span class="hm-cell lv0" title="2026-09-17"></span><span class="hm-cell lv0" title="2026-09-18"></span><span class="hm-cell lv0" title="2026-09-19"></span><span class="hm-cell lv0" title="2026-09-20"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-09-21"></span><span class="hm-cell lv0" title="2026-09-22"></span><span class="hm-cell lv0" title="2026-09-23"></span><span class="hm-cell lv0" title="2026-09-24"></span><span class="hm-cell lv0" title="2026-09-25"></span><span class="hm-cell lv0" title="2026-09-26"></span><span class="hm-cell lv0" title="2026-09-27"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-09-28"></span><span class="hm-cell lv0" title="2026-09-29"></span><span class="hm-cell lv0" title="2026-09-30"></span><span class="hm-cell lv0" title="2026-10-01"></span><span class="hm-cell lv0" title="2026-10-02"></span><span class="hm-cell lv0" title="2026-10-03"></span><span class="hm-cell lv0" title="2026-10-04"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-10-05"></span><span class="hm-cell lv1" title="2026-10-06 写了 1 篇"></span><span class="hm-cell lv2" title="2026-10-07 写了 2 篇"></span><span class="hm-cell lv0" title="2026-10-08"></span><span class="hm-cell lv0" title="2026-10-09"></span><span class="hm-cell lv0" title="2026-10-10"></span><span class="hm-cell lv0" title="2026-10-11"></span></span><span class="hm-col"><span class="hm-cell lv1" title="2026-10-12 写了 1 篇"></span><span class="hm-cell lv0" title="2026-10-13"></span><span class="hm-cell lv0" title="2026-10-14"></span><span class="hm-cell lv0" title="2026-10-15"></span><span class="hm-cell lv0" title="2026-10-16"></span><span class="hm-cell lv0" title="2026-10-17"></span><span class="hm-cell lv1" title="2026-10-18 写了 1 篇"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-10-19"></span><span class="hm-cell lv0" title="2026-10-20"></span><span class="hm-cell lv0" title="2026-10-21"></span><span class="hm-cell lv0" title="2026-10-22"></span><span class="hm-cell lv0" title="2026-10-23"></span><span class="hm-cell lv0" title="2026-10-24"></span><span class="hm-cell lv0" title="2026-10-25"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-10-26"></span><span class="hm-cell lv0" title="2026-10-27"></span><span class="hm-cell lv0" title="2026-10-28"></span><span class="hm-cell lv0" title="2026-10-29"></span><span class="hm-cell lv0" title="2026-10-30"></span><span class="hm-cell lv0" title="2026-10-31"></span><span class="hm-cell lv0" title="2026-11-01"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-11-02"></span><span class="hm-cell lv0" title="2026-11-03"></span><span class="hm-cell lv0" title="2026-11-04"></span><span class="hm-cell lv1" title="2026-11-05 写了 1 篇"></span><span class="hm-cell lv0" title="2026-11-06"></span><span class="hm-cell lv0" title="2026-11-07"></span><span class="hm-cell lv0" title="2026-11-08"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-11-09"></span><span class="hm-cell lv0" title="2026-11-10"></span><span class="hm-cell lv0" title="2026-11-11"></span><span class="hm-cell lv0" title="2026-11-12"></span><span class="hm-cell lv0" title="2026-11-13"></span><span class="hm-cell lv0" title="2026-11-14"></span><span class="hm-cell lv0" title="2026-11-15"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-11-16"></span><span class="hm-cell lv0" title="2026-11-17"></span><span class="hm-cell lv0" title="2026-11-18"></span><span class="hm-cell lv0" title="2026-11-19"></span><span class="hm-cell lv0" title="2026-11-20"></span><span class="hm-cell lv0" title="2026-11-21"></span><span class="hm-cell lv0" title="2026-11-22"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-11-23"></span><span class="hm-cell lv0" title="2026-11-24"></span><span class="hm-cell lv0" title="2026-11-25"></span><span class="hm-cell lv0" title="2026-11-26"></span><span class="hm-cell lv0" title="2026-11-27"></span><span class="hm-cell lv0" title="2026-11-28"></span><span class="hm-cell lv0" title="2026-11-29"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-11-30"></span><span class="hm-cell lv0" title="2026-12-01"></span><span class="hm-cell lv0" title="2026-12-02"></span><span class="hm-cell lv0" title="2026-12-03"></span><span class="hm-cell lv0" title="2026-12-04"></span><span class="hm-cell lv0" title="2026-12-05"></span><span class="hm-cell lv0" title="2026-12-06"></span></span><span class="hm-col"><span class="hm-cell lv0" title="2026-12-07"></span><span class="hm-cell lv0" title="2026-12-08"></span><span class="hm-cell lv0" title="2026-12-09"></span><span class="hm-cell lv0" title="2026-12-10"></span><span class="hm-cell lv0" title="2026-12-11"></span><span class="hm-cell is-future" title="2026-12-12"></span><span class="hm-cell is-future" title="2026-12-13"></span></span></div>
+  <p class="wg-note">一格一天，越深写得多</p>
+</section>
+    <section class="widget">
+  <h3 class="wg-h">标签</h3>
+  <div class="wg-tags"><a class="wg-tag" href="categories.html#tag-随笔">随笔<sup>5</sup></a><a class="wg-tag" href="categories.html#tag-劳动小结">劳动小结<sup>3</sup></a><a class="wg-tag" href="categories.html#tag-Android">Android<sup>1</sup></a><a class="wg-tag" href="categories.html#tag-Folia">Folia<sup>1</sup></a><a class="wg-tag" href="categories.html#tag-域名">域名<sup>1</sup></a><a class="wg-tag" href="categories.html#tag-技术">技术<sup>1</sup></a><a class="wg-tag" href="categories.html#tag-游戏">游戏<sup>1</sup></a><a class="wg-tag" href="categories.html#tag-生活">生活<sup>1</sup></a><a class="wg-tag" href="categories.html#tag-首页">首页<sup>1</sup></a></div>
+</section>
+    <section class="widget">
+  <h3 class="wg-h">往前翻</h3>
+  <ul class="wg-list"><li><a href="posts/2026-10-18-day-recap.html"><span class="wg-date">10-18</span>这几天的零碎：<wbr>改名、<wbr>头像、<wbr>运行天数，<wbr>还有一次 git 事故</a></li><li><a href="posts/2026-10-12-folia-android-port.html"><span class="wg-date">10-12</span>把电脑版 Folia 拧到手机上：<wbr>一天的移植记录</a></li><li><a href="posts/2026-10-07-work-log.html"><span class="wg-date">10-07</span>今日劳动小结：<wbr>把博客从零拧到现在</a></li><li><a href="posts/2026-10-07-domain-cert.html"><span class="wg-date">10-07</span>这个窝，<wbr>有证了</a></li></ul>
+</section>
+  </aside>
+</div>
 <footer class="foot">
   <div class="foot-in">
     <p class="foot-name">归舸的大窝</p>
@@ -208,6 +205,6 @@ try {
     <div class="search-hits" id="search-results" role="listbox" aria-label="结果"></div>
   </section>
 </div>
-<script src="assets/app.js?v=b947757d" defer></script>
+<script src="assets/app.js?v=f361dc4e" defer></script>
 </body>
 </html>
