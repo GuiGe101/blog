@@ -204,7 +204,13 @@
 
   /* ---------------- 滚动进场 ---------------- */
 
-  if ("IntersectionObserver" in window) {
+  /* 只有在脚本确实能接管时才打开「先隐藏再浮现」，
+     否则内容保持可见 —— 脚本挂了页面也照常可读 */
+  var canObserve = "IntersectionObserver" in window && !reduceMotion;
+
+  if (canObserve) root.classList.add("motion");
+
+  if (canObserve) {
     var beatObserver = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {

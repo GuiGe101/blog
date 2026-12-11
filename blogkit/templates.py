@@ -219,38 +219,26 @@ def hero_block(posts: list[Post], stats: SiteStats) -> str:
         if latest
         else ""
     )
-    orbit = (
-        '<div class="hero-orbit" aria-hidden="true">'
-        '<span class="orbit-skin"></span>'
-        '<span class="orbit-ring orbit-r1"></span>'
-        '<span class="orbit-ring orbit-r2"></span>'
-        '<span class="orbit-ring orbit-r3"></span>'
-        '<span class="orbit-core"></span>'
-        "</div>"
-    )
     return f"""<section class="hero" id="top">
   <canvas class="hero-canvas" id="ink" aria-hidden="true"></canvas>
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-in">
-    <div class="hero-copy">
-      <p class="hero-kicker" data-enter>PERSONAL LOG · {START_DATE.replace("-", ".")}</p>
-      <h1 class="hero-title" data-enter>
-        <span class="hl">{e(SITE_NAME)}的</span><br>
-        <span class="hl hl-soft">大窝</span>
-      </h1>
-      <p class="hero-sub" data-enter>
-        <span class="typed" data-typed="{e(SITE_SUB)}"></span><span class="caret" aria-hidden="true"></span>
-      </p>
+    <p class="hero-kicker" data-enter>PERSONAL LOG · {START_DATE.replace("-", ".")}</p>
+    <h1 class="hero-title" data-enter>
+      <span class="hero-name">{e(SITE_TITLE)}</span>
+      <span class="hero-rule" aria-hidden="true"></span>
+    </h1>
+    <p class="hero-sub" data-enter>
+      <span class="typed" data-typed="{e(SITE_SUB)}"></span><span class="caret" aria-hidden="true"></span>
+    </p>
+    <div class="hero-lower" data-enter>
+      <dl class="hero-stats">
+        <div><dt>记录</dt><dd data-count="{stats.posts}">{stats.posts}</dd></div>
+        <div><dt>天</dt><dd id="days" data-start="{START_DATE}">—</dd></div>
+        <div><dt>分类</dt><dd data-count="{stats.categories}">{stats.categories}</dd></div>
+      </dl>
+      {latest_line}
     </div>
-    {orbit}
-  </div>
-  <div class="hero-foot">
-    <dl class="hero-stats" data-enter>
-      <div><dt>记录</dt><dd data-count="{stats.posts}">{stats.posts}</dd></div>
-      <div><dt>天</dt><dd id="days" data-start="{START_DATE}">—</dd></div>
-      <div><dt>分类</dt><dd data-count="{stats.categories}">{stats.categories}</dd></div>
-    </dl>
-    {latest_line}
   </div>
 </section>"""
 
@@ -271,12 +259,7 @@ def stream_item(post: Post, index: int) -> str:
       <p class="beat-tags">{tags}<span>{e(post.category)}</span><span>{post.minutes} 分钟</span></p>
       <h2><a href="posts/{e(post.slug)}.html">{tt(post.title)}</a></h2>
       <p class="beat-sum">{e(post.summary)}</p>
-      <span class="beat-more" aria-hidden="true">{icon("arrow-right")}</span>
-    </div>
-    <div class="beat-art" aria-hidden="true" style="--spectrum:{spectrum_css(post.slug)}">
-      <span class="beat-art-skin"></span>
-      <span class="beat-art-ring"></span>
-      <span class="beat-art-core"></span>
+      <span class="beat-more" aria-hidden="true">读这一篇{icon("arrow-right")}</span>
     </div>
   </div>
 </article>"""
@@ -316,7 +299,6 @@ def archive_page(posts: list[Post], stats: SiteStats) -> str:
   <span class="node-dot" aria-hidden="true"></span>
   <span class="node-date">{e(p.date[5:])}</span>
   <a class="node-link" href="posts/{e(p.slug)}.html">{tt(p.title)}</a>
-  <span class="node-cat">{e(p.category)}</span>
 </li>"""
             for p in items
         )
@@ -451,8 +433,7 @@ def article_page(post: Post, posts: list[Post]) -> str:
     )
     related = related_posts(post, posts, 3)
     related_html = "".join(
-        f"""<a class="next-card" href="{e(p.slug)}.html" style="--spectrum:{spectrum_css(p.slug)}">
-  <span class="next-art" aria-hidden="true"></span>
+        f"""<a class="next-card" href="{e(p.slug)}.html">
   <span class="next-body"><span class="next-date">{e(p.date)}</span><strong>{e(p.title)}</strong></span>
 </a>"""
         for p in related
