@@ -2206,32 +2206,19 @@ html.motion [data-axis] .node.is-in {
 
 /* ---------- 主题切换的水波 ---------- */
 
-/* 主题切换：交叉淡化，不用圆形水波 */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.42s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+/* 主题切换：先压暗再亮回来，换色发生在最暗那一刻 */
+html.theme-swap body {
+  animation: theme-blink 0.44s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-::view-transition-old(root) {
-  animation-name: theme-out;
-}
-
-::view-transition-new(root) {
-  animation-name: theme-in;
-}
-
-@keyframes theme-out {
-  to { opacity: 0; }
-}
-
-@keyframes theme-in {
-  from { opacity: 0; }
+@keyframes theme-blink {
+  0% { opacity: 1; }
+  38% { opacity: 0.18; }
+  100% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  html.theme-swap body {
     animation: none;
   }
 }
