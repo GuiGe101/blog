@@ -11,3 +11,7 @@ __pycache__/
 /*.json
 /robots.txt
 /posts/*.html
+
+# ∆¿…ÛΩÿÕº
+/_review/
+/_shot_*.png

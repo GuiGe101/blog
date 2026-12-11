@@ -22,14 +22,12 @@ COUNT_API = "https://abacus.jasoncameron.dev"
 
 NAV = (
     ("首页", "index.html", "home"),
-    ("归档", "archive.html", "archive"),
+    ("时间轴", "archive.html", "archive"),
     ("分类", "categories.html", "categories"),
-    ("标签", "tags.html", "tags"),
     ("项目", "projects.html", "projects"),
     ("关于", "about.html", "about"),
 )
 
-WALINE_SERVER = "https://waline-gamma-ruddy.vercel.app"
 GISCUS = {
     "repo": "GuiGe101/blog",
     "repo_id": "R_kgDOU-a8Mw",
