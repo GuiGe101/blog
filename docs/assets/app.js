@@ -1,788 +1,574 @@
-/* 归舸的大窝 · interactions */
+/* 归舸的大窝 · 交互层
+   首屏墨点 / 打字机 / 数字滚动 / 滚动进场 / 视差 / 主题 / 搜索 */
+
 (function () {
   "use strict";
 
-  const root = document.documentElement;
-  const body = document.body;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const motionEnabled = !reduceMotion.matches;
+  var doc = document;
+  var root = doc.documentElement;
+  var body = doc.body;
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Header elevation
-  const header = document.getElementById("site-header");
-  const onScroll = () => {
-    if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
-    updateProgress();
-    requestSceneUpdate();
-  };
-
-  // Theme
-  const themeButton = document.getElementById("theme-toggle");
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
-  function paintThemeState() {
-    const dark = root.classList.contains("dark");
-    if (themeButton) {
-      themeButton.setAttribute("aria-label", dark ? "切换到浅色主题" : "切换到深色主题");
-      themeButton.setAttribute("aria-pressed", String(dark));
+  /* 站点根路径 */
+  var siteRoot = "";
+  var scripts = doc.getElementsByTagName("script");
+  for (var i = 0; i < scripts.length; i++) {
+    if (scripts[i].src && scripts[i].src.indexOf("app.js") !== -1) {
+      siteRoot = scripts[i].src.replace(/assets\/app\.js.*$/, "");
+      break;
     }
-    if (themeMeta) themeMeta.setAttribute("content", dark ? "#0d1115" : "#f1ede4");
-  }
-  paintThemeState();
-  if (themeButton) {
-    themeButton.addEventListener("click", () => {
-      root.classList.add("theme-anim");
-      const dark = root.classList.toggle("dark");
-      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (error) {}
-      paintThemeState();
-      window.clearTimeout(themeButton._timer);
-      themeButton._timer = window.setTimeout(() => root.classList.remove("theme-anim"), 450);
-    });
   }
 
-  // Mobile navigation
-  const menuButton = document.getElementById("menu-toggle");
-  const mobileNav = document.getElementById("mobile-nav");
-  function setMenu(open) {
-    if (!mobileNav || !menuButton) return;
-    mobileNav.hidden = !open;
-    body.classList.toggle("menu-open", open);
-    menuButton.setAttribute("aria-expanded", String(open));
-    menuButton.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
-  }
-  if (menuButton && mobileNav) {
-    menuButton.addEventListener("click", () => setMenu(mobileNav.hidden));
-    mobileNav.addEventListener("click", (event) => {
-      if (event.target.closest("a")) setMenu(false);
-    });
-    document.addEventListener("click", (event) => {
-      if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuButton.contains(event.target)) {
-        setMenu(false);
+  /* ---------------- 首屏墨点 ---------------- */
+
+  (function ink() {
+    var canvas = doc.getElementById("ink");
+    if (!canvas || reduceMotion) return;
+
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = 0;
+    var h = 0;
+    var dots = [];
+    var mouse = { x: -9999, y: -9999 };
+    var running = true;
+    var raf = 0;
+
+    function resize() {
+      var rect = canvas.getBoundingClientRect();
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      build();
+    }
+
+    function build() {
+      var count = w < 720 ? 42 : w < 1200 ? 70 : 96;
+      dots = [];
+      for (var i = 0; i < count; i++) {
+        var r = Math.random() * 2.4 + 0.6;
+        dots.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.16,
+          vy: (Math.random() - 0.5) * 0.16,
+          r: r,
+          a: Math.random() * 0.4 + 0.12,
+          hue: Math.random() < 0.22 ? 12 : 0
+        });
       }
-    });
-  }
-
-  // Reading progress
-  const progress = document.getElementById("progress");
-  function updateProgress() {
-    if (!progress) return;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    progress.style.width = max > 0 ? ((window.scrollY / max) * 100).toFixed(3) + "%" : "0%";
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
-
-  // Cinematic hero scene
-  const heroStage = document.querySelector(".hero-stage");
-  const hero = document.querySelector(".home-hero");
-  let sceneQueued = false;
-  let pointerQueued = false;
-  let pointerX = 0;
-  let pointerY = 0;
-
-  function updateScene() {
-    if (!heroStage || !hero) return;
-    if (!motionEnabled || window.innerWidth <= 820) {
-      hero.style.setProperty("--hero-progress", "0");
-      return;
     }
-    const travel = Math.max(1, heroStage.offsetHeight - window.innerHeight);
-    const progress = Math.min(1, Math.max(0, -heroStage.getBoundingClientRect().top / travel));
-    hero.style.setProperty("--hero-progress", progress.toFixed(4));
-  }
-  function requestSceneUpdate() {
-    if (sceneQueued || !heroStage) return;
-    sceneQueued = true;
-    const run = () => {
-      if (!sceneQueued) return;
-      sceneQueued = false;
-      updateScene();
-    };
-    requestAnimationFrame(run);
-    window.setTimeout(run, 32);
-  }
-  if (window.matchMedia("(pointer: fine)").matches && motionEnabled) {
-    document.addEventListener(
+
+    function frame() {
+      if (!running) return;
+      ctx.clearRect(0, 0, w, h);
+
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+
+        d.x += d.vx;
+        d.y += d.vy;
+
+        if (d.x < -20) d.x = w + 20;
+        if (d.x > w + 20) d.x = -20;
+        if (d.y < -20) d.y = h + 20;
+        if (d.y > h + 20) d.y = -20;
+
+        var dx = d.x - mouse.x;
+        var dy = d.y - mouse.y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 150) {
+          var push = (150 - dist) / 150;
+          d.x += (dx / (dist || 1)) * push * 1.6;
+          d.y += (dy / (dist || 1)) * push * 1.6;
+        }
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        if (d.hue === 12) {
+          ctx.fillStyle = "rgba(212,85,61," + d.a * 0.9 + ")";
+        } else {
+          ctx.fillStyle = "rgba(237,234,228," + d.a + ")";
+        }
+        ctx.fill();
+      }
+
+      raf = window.requestAnimationFrame(frame);
+    }
+
+    window.addEventListener("resize", function () {
+      window.clearTimeout(canvas._t);
+      canvas._t = window.setTimeout(resize, 180);
+    });
+
+    window.addEventListener(
       "pointermove",
-      (event) => {
-        pointerX = event.clientX;
-        pointerY = event.clientY;
-        body.classList.add("pointer-active");
-        if (pointerQueued) return;
-        pointerQueued = true;
-        const paint = () => {
-          if (!pointerQueued) return;
-          pointerQueued = false;
-          root.style.setProperty("--pointer-x", pointerX + "px");
-          root.style.setProperty("--pointer-y", pointerY + "px");
-        };
-        requestAnimationFrame(paint);
-        window.setTimeout(paint, 32);
+      function (event) {
+        var rect = canvas.getBoundingClientRect();
+        mouse.x = event.clientX - rect.left;
+        mouse.y = event.clientY - rect.top;
       },
       { passive: true }
     );
-    document.addEventListener("mouseleave", () => body.classList.remove("pointer-active"));
-  }
 
-  // Staggered character reveal
-  function splitText(element) {
-    let index = 0;
-    // 折行禁则：收尾标点并入前一字，开引号并入后一字
-    const CLOSE = "、，。：；！？）】」』》〉”’…～·";
-    const OPEN = "（【「『《〈“‘";
-    const walk = (parent) => {
-      Array.from(parent.childNodes).forEach((child) => {
-        if (child.nodeType === Node.TEXT_NODE) {
-          const text = child.textContent || "";
-          if (!text.trim()) return;
-          const fragment = document.createDocumentFragment();
-          const tokens = text.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*|[\s\S]/gu) || [];
-          let openSpan = null;
-          tokens.forEach((token) => {
-            if (/^\s+$/.test(token)) {
-              openSpan = null;
-              fragment.appendChild(document.createTextNode(token));
-              return;
-            }
-            if (openSpan) {
-              openSpan.textContent += token;
-              openSpan = null;
-              return;
-            }
-            const previous = fragment.lastChild;
-            if (
-              CLOSE.includes(token) &&
-              previous &&
-              previous.nodeType === Node.ELEMENT_NODE &&
-              previous.classList.contains("split-char")
-            ) {
-              previous.textContent += token;
-              return;
-            }
-            const span = document.createElement("span");
-            span.className = "split-char";
-            span.style.setProperty("--char-index", String(index++));
-            span.textContent = token;
-            fragment.appendChild(span);
-            if (OPEN.includes(token)) openSpan = span;
-          });
-          child.replaceWith(fragment);
-        } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== "BR") {
-          walk(child);
-        }
-      });
-    };
-    walk(element);
-    element.classList.add("is-split");
-  }
-  if (motionEnabled) {
-    document.querySelectorAll("[data-split]").forEach(splitText);
-    window.setTimeout(() => {
-      document.querySelectorAll(".split-char").forEach((character) => {
-        character.style.opacity = "1";
-        character.style.transform = "none";
-      });
-    }, 2400);
-  }
+    window.addEventListener("pointerleave", function () {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    });
 
-  // Scroll reveals
-  function setupReveals() {
-    if (!motionEnabled || !("IntersectionObserver" in window)) {
-      root.classList.add("motion-loaded");
+    doc.addEventListener("visibilitychange", function () {
+      if (doc.hidden) {
+        running = false;
+        window.cancelAnimationFrame(raf);
+      } else if (!running) {
+        running = true;
+        frame();
+      }
+    });
+
+    resize();
+    frame();
+  })();
+
+  /* ---------------- 首屏入场 ---------------- */
+
+  window.requestAnimationFrame(function () {
+    doc.body.classList.add("is-ready");
+  });
+
+  /* ---------------- 打字机 ---------------- */
+
+  (function typewriter() {
+    var el = doc.querySelector("[data-typed]");
+    if (!el) return;
+    var text = el.getAttribute("data-typed") || "";
+    if (reduceMotion) {
+      el.textContent = text;
       return;
     }
-    const selectors = [
-      ".lead-story",
-      ".latest-panel",
-      ".journal-item",
-      ".rail-card",
-      ".collection-head > *",
-      ".archive-year",
-      ".taxonomy-group",
-      ".entry-list li",
-      ".page-prose > *",
-      ".article-header > *",
-      ".toc-mobile",
-      ".article-cover",
-      ".series-nav",
-      ".article-prose > h2",
-      ".article-prose > h3",
-      ".article-prose > blockquote",
-      ".article-prose > .code-block",
-      ".article-prose > .table-wrap",
-      ".article-footer",
-      ".related",
-      ".comments",
-    ].join(",");
-    const elements = Array.from(document.querySelectorAll(selectors));
-    const counts = new Map();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
+    var index = 0;
+    el.textContent = "";
+    function tick() {
+      if (index >= text.length) return;
+      el.textContent = text.slice(0, ++index);
+      var ch = text.charAt(index - 1);
+      var delay = ch === "，" || ch === "、" ? 240 : ch === "。" ? 380 : 62;
+      window.setTimeout(tick, delay + Math.random() * 40);
+    }
+    window.setTimeout(tick, 620);
+  })();
+
+  /* ---------------- 数字滚动 ---------------- */
+
+  function countUp(el) {
+    var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+    if (reduceMotion || target === 0) {
+      el.textContent = String(target);
+      return;
+    }
+    var start = performance.now();
+    var dur = 1100;
+    function step(now) {
+      var raw = (now - start) / dur;
+      var p = raw < 0 ? 0 : raw > 1 ? 1 : raw;
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (p < 1) window.requestAnimationFrame(step);
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  doc.querySelectorAll("[data-count]").forEach(function (el, i) {
+    window.setTimeout(function () {
+      countUp(el);
+    }, 700 + i * 120);
+  });
+
+  /* 运行天数 */
+  var daysEl = doc.getElementById("days");
+  if (daysEl) {
+    var startStr = daysEl.getAttribute("data-start");
+    if (startStr) {
+      var begun = new Date(startStr + "T00:00:00");
+      var days = Math.max(1, Math.floor((Date.now() - begun.getTime()) / 86400000) + 1);
+      daysEl.setAttribute("data-count", String(days));
+      window.setTimeout(function () {
+        countUp(daysEl);
+      }, 820);
+    }
+  }
+
+  /* ---------------- 滚动进场 ---------------- */
+
+  if ("IntersectionObserver" in window) {
+    var beatObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            beatObserver.unobserve(entry.target);
+          }
         });
       },
-      { rootMargin: "320px 0px 320px 0px", threshold: 0 }
+      { threshold: 0.18, rootMargin: "0px 0px -8% 0px" }
     );
-    elements.forEach((element) => {
-      const parent = element.parentElement;
-      const index = counts.get(parent) || 0;
-      counts.set(parent, index + 1);
-      element.style.setProperty("--reveal-delay", Math.min(index, 3) * 30 + "ms");
-      element.classList.add("will-reveal");
-      observer.observe(element);
+    doc.querySelectorAll("[data-beat]").forEach(function (el) {
+      beatObserver.observe(el);
     });
-    window.setTimeout(() => {
-      elements.forEach((element) => {
-        const rect = element.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
-          element.classList.add("is-visible");
-        }
+
+    var nodeObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry, i) {
+          if (entry.isIntersecting) {
+            var el = entry.target;
+            window.setTimeout(function () {
+              el.classList.add("is-in");
+            }, i * 45);
+            nodeObserver.unobserve(el);
+          }
+        });
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -6% 0px" }
+    );
+    doc.querySelectorAll("[data-axis] .node").forEach(function (el) {
+      nodeObserver.observe(el);
+    });
+  } else {
+    doc.querySelectorAll("[data-beat], [data-axis] .node").forEach(function (el) {
+      el.classList.add("is-in");
+    });
+  }
+
+  /* ---------------- 日期视差 ---------------- */
+
+  (function parallax() {
+    if (reduceMotion) return;
+    var items = Array.prototype.slice.call(doc.querySelectorAll(".beat-dd"));
+    if (!items.length) return;
+
+    var ticking = false;
+    function update() {
+      var vh = window.innerHeight;
+      items.forEach(function (el) {
+        var beat = el.closest("[data-beat]");
+        if (!beat) return;
+        var rect = beat.getBoundingClientRect();
+        if (rect.bottom < -200 || rect.top > vh + 200) return;
+        var progress = (rect.top + rect.height / 2 - vh / 2) / vh;
+        el.style.transform = "translate3d(0," + (progress * -34).toFixed(2) + "px,0)";
       });
-    }, 1800);
-    root.classList.add("motion-loaded");
-  }
-  setupReveals();
-  updateScene();
-  onScroll();
-
-  // Live day counter
-  const runDays = document.getElementById("run-days");
-  if (runDays) {
-    const start = new Date((runDays.dataset.start || "") + "T00:00:00");
-    const tick = () => {
-      if (Number.isNaN(start.getTime())) return;
-      const days = Math.max(1, Math.floor((Date.now() - start.getTime()) / 86400000) + 1);
-      runDays.textContent = days + " 天";
-    };
-    tick();
-    window.setInterval(tick, 60000);
-  }
-
-  // Table of contents
-  const tocLinks = Array.from(document.querySelectorAll(".toc-nav a, .toc-mobile a"));
-  if (tocLinks.length) {
-    const targets = new Map();
-    tocLinks.forEach((link) => {
-      const id = link.getAttribute("href").slice(1);
-      const target = document.getElementById(id);
-      if (target && !targets.has(target)) {
-        targets.set(target, link.getAttribute("href"));
-      }
-    });
-
-    // 滑动红条：弹簧积分驱动 transform/height，速度越快轻微拉伸
-    const rails = Array.from(document.querySelectorAll(".toc-nav")).map((nav) => {
-      const bar = document.createElement("span");
-      bar.className = "toc-indicator";
-      bar.setAttribute("aria-hidden", "true");
-      nav.appendChild(bar);
-      return { nav, bar };
-    });
-    const motionOff = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const springs = new WeakMap();
-    const springsOf = (bar) => {
-      let spring = springs.get(bar);
-      if (!spring) {
-        spring = { y: 0, h: 0, vy: 0, vh: 0, ty: 0, th: 0, raf: 0, last: 0 };
-        springs.set(bar, spring);
-      }
-      return spring;
-    };
-    const paintBar = (rail, link, animate = true) => {
-      if (!rail) return;
-      const { bar } = rail;
-      if (!link) {
-        bar.classList.remove("is-on");
-        return;
-      }
-      const spring = springsOf(bar);
-      const targetY = link.offsetTop;
-      const targetH = link.offsetHeight;
-      const fresh = !bar.classList.contains("is-on");
-      bar.classList.add("is-on");
-
-      if (!animate || motionOff.matches) {
-        spring.y = spring.ty = targetY;
-        spring.h = spring.th = targetH;
-        spring.vy = spring.vh = 0;
-        bar.style.setProperty("--toc-y", targetY + "px");
-        bar.style.setProperty("--toc-h", targetH + "px");
-        bar.style.setProperty("--toc-stretch", "1");
-        return;
-      }
-
-      spring.ty = targetY;
-      spring.th = targetH;
-      if (fresh) {
-        spring.y = targetY;
-        spring.h = 0;
-        spring.vy = 0;
-        spring.vh = 0;
-      }
-      if (spring.raf) return;
-
-      const step = (now) => {
-        const dt = Math.min(0.034, Math.max(0.001, (now - (spring.last || now)) / 1000));
-        spring.last = now;
-        // 位置：欠阻尼弹簧，收尾带一点回弹
-        spring.vy += (-176 * (spring.y - spring.ty) - 21 * spring.vy) * dt;
-        spring.y += spring.vy * dt;
-        // 高度：更紧一些，避免条子变形拖太久
-        spring.vh += (-230 * (spring.h - spring.th) - 30 * spring.vh) * dt;
-        spring.h += spring.vh * dt;
-        // 速度越快，竖向轻微拉伸（最多 18%）
-        const stretch = 1 + Math.min(0.14, Math.abs(spring.vy) * 0.00085 + Math.abs(spring.vh) * 0.0004);
-        bar.style.setProperty("--toc-y", spring.y.toFixed(2) + "px");
-        bar.style.setProperty("--toc-h", Math.max(0, spring.h).toFixed(2) + "px");
-        bar.style.setProperty("--toc-stretch", stretch.toFixed(3));
-        const settled =
-          Math.abs(spring.y - spring.ty) < 0.12 &&
-          Math.abs(spring.vy) < 1.5 &&
-          Math.abs(spring.h - spring.th) < 0.12 &&
-          Math.abs(spring.vh) < 1.5;
-        if (settled) {
-          spring.y = spring.ty;
-          spring.h = spring.th;
-          spring.vy = spring.vh = 0;
-          bar.style.setProperty("--toc-y", spring.ty + "px");
-          bar.style.setProperty("--toc-h", spring.th + "px");
-          bar.style.setProperty("--toc-stretch", "1");
-          spring.raf = 0;
-          spring.last = 0;
-          return;
-        }
-        spring.raf = requestAnimationFrame(step);
-      };
-      spring.last = 0;
-      spring.raf = requestAnimationFrame(step);
-    };
-    const syncBars = (animate) => {
-      rails.forEach((rail) => paintBar(rail, rail.nav.querySelector("a.active"), animate));
-    };
-    rails.forEach((rail) => paintBar(rail, rail.nav.querySelector("a.active"), false));
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => syncBars(false)).catch(() => {});
+      ticking = false;
     }
-    let resizeTimer = 0;
-    window.addEventListener("resize", () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => syncBars(false), 160);
-    }, { passive: true });
 
-    // 悬停时红条先滑到指针下的条目，移出后回到当前章节
-    rails.forEach((rail) => {
-      rail.nav.addEventListener("pointerover", (event) => {
-        const link = event.target instanceof Element ? event.target.closest("a") : null;
-        if (link && rail.nav.contains(link)) paintBar(rail, link, true);
-      });
-      rail.nav.addEventListener("pointerleave", () => paintBar(rail, rail.nav.querySelector("a.active"), true));
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+    update();
+  })();
+
+  /* ---------------- 顶栏状态 ---------------- */
+
+  var bar = doc.getElementById("bar");
+  (function barState() {
+    if (!bar) return;
+    var ticking = false;
+    function update() {
+      bar.classList.toggle("is-stuck", window.scrollY > 12);
+      ticking = false;
+    }
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+    update();
+  })();
+
+  /* ---------------- 阅读进度 ---------------- */
+
+  (function progress() {
+    var line = doc.getElementById("progress");
+    if (!line) return;
+    var article = doc.querySelector(".prose-read");
+    if (!article) return;
+
+    var ticking = false;
+    function update() {
+      var rect = article.getBoundingClientRect();
+      var total = rect.height - window.innerHeight * 0.5;
+      var passed = -rect.top + window.innerHeight * 0.25;
+      var pct = total > 0 ? (passed / total) * 100 : 0;
+      line.style.width = Math.min(100, Math.max(0, pct)) + "%";
+      ticking = false;
+    }
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener("resize", update);
+    update();
+  })();
+
+  /* ---------------- 目录高亮 ---------------- */
+
+  (function tocHighlight() {
+    var links = doc.querySelectorAll(".toc a[href^='#']");
+    if (!links.length || !("IntersectionObserver" in window)) return;
+
+    var map = {};
+    links.forEach(function (link) {
+      var id = decodeURIComponent(link.getAttribute("href").slice(1));
+      if (!map[id]) map[id] = [];
+      map[id].push(link);
     });
 
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries.find((entry) => entry.isIntersecting);
-          if (!visible) return;
-          const href = "#" + visible.target.id;
-          tocLinks.forEach((link) => {
-            const active = link.getAttribute("href") === href;
-            link.classList.toggle("active", active);
-            if (active) link.setAttribute("aria-current", "location");
-            else link.removeAttribute("aria-current");
+    var visible = new Map();
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            visible.set(entry.target.id, entry.boundingClientRect.top);
+          } else {
+            visible.delete(entry.target.id);
+          }
+        });
+
+        var best = null;
+        var top = Infinity;
+        visible.forEach(function (t, id) {
+          if (t < top) {
+            top = t;
+            best = id;
+          }
+        });
+
+        links.forEach(function (l) {
+          l.classList.remove("is-on");
+        });
+        if (best && map[best]) {
+          map[best].forEach(function (l) {
+            l.classList.add("is-on");
           });
-          syncBars(true);
-        },
-        { rootMargin: "-12% 0px -72% 0px", threshold: 0 }
-      );
-      targets.forEach((_, target) => observer.observe(target));
-    }
-  }
-
-  // Code copy
-  document.querySelectorAll(".code-block").forEach((block) => {
-    const button = block.querySelector(".code-copy");
-    const code = block.querySelector("code");
-    if (!button || !code) return;
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(code.textContent || "");
-        button.textContent = "已复制";
-      } catch (error) {
-        button.textContent = "复制失败";
-      }
-      window.setTimeout(() => { button.textContent = "复制"; }, 1600);
-    });
-  });
-
-  // Comments fallback
-  const commentBox = document.getElementById("waline") || document.querySelector(".giscus");
-  const commentFallback = document.querySelector("[data-comments-fallback]");
-  if (commentBox && commentFallback) {
-    window.setTimeout(() => {
-      if (!commentBox.childElementCount) commentFallback.hidden = false;
-    }, 8000);
-  }
-
-  // Search
-  const modal = document.getElementById("search-modal");
-  const openButton = document.getElementById("search-open");
-  const input = document.getElementById("search-input");
-  const results = document.getElementById("search-results");
-  const command = modal ? modal.querySelector(".command") : null;
-  const siteBase = document.currentScript ? new URL("../", document.currentScript.src) : new URL("./", location.href);
-  const indexUrl = new URL("search-index.json", siteBase).href;
-  let index = null;
-  let returnFocus = null;
-  let selected = -1;
-  let hits = [];
-
-  const escapeHtml = (value) =>
-    String(value || "").replace(/[&<>"']/g, (character) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    })[character]);
-  const iconArrow = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-
-  async function loadIndex() {
-    if (index) return index;
-    try {
-      const response = await fetch(indexUrl);
-      index = response.ok ? await response.json() : [];
-    } catch (error) {
-      index = [];
-    }
-    return index;
-  }
-
-  function drawResults(items, query) {
-    if (!results) return;
-    hits = items.slice(0, 12);
-    selected = -1;
-    if (!hits.length) {
-      results.innerHTML = '<p class="search-empty">' + (query ? "没有找到相关记录。换个词试试。" : "还没有文章。") + "</p>";
-      return;
-    }
-    results.innerHTML = hits
-      .map(
-        (item, position) =>
-          '<a class="search-result" role="option" aria-selected="false" href="' + new URL(item.url, siteBase).href + '">' +
-          iconArrow +
-          "<span><strong>" + escapeHtml(item.title) + "</strong><span>" +
-          escapeHtml(item.date || "") + " · " + escapeHtml(item.category || "") +
-          (item.tags || []).map((tag) => " · #" + escapeHtml(tag)).join("") +
-          "</span></span></a>"
-      )
-      .join("");
-  }
-
-  async function search(query) {
-    const data = await loadIndex();
-    const clean = (query || "").trim().toLowerCase();
-    if (!clean) {
-      drawResults(data, false);
-      return;
-    }
-    drawResults(
-      data.filter((item) =>
-        [item.title, item.summary, item.category, (item.tags || []).join(" ")]
-          .join(" ")
-          .toLowerCase()
-          .includes(clean)
-      ),
-      true
+        }
+      },
+      { rootMargin: "-12% 0px -68% 0px", threshold: 0 }
     );
-  }
 
-  function selectResult(next) {
-    if (!results || !hits.length) return;
-    const links = Array.from(results.querySelectorAll(".search-result"));
-    if (!links.length) return;
-    selected = (next + links.length) % links.length;
-    links.forEach((link, position) => {
-      const active = position === selected;
-      link.classList.toggle("is-selected", active);
-      link.setAttribute("aria-selected", String(active));
-      if (active) link.scrollIntoView({ block: "nearest" });
+    Object.keys(map).forEach(function (id) {
+      var target = doc.getElementById(id);
+      if (target) observer.observe(target);
     });
+  })();
+
+  /* ---------------- 主题 ---------------- */
+
+  var THEME_KEY = "theme";
+
+  function applyTheme(mode) {
+    root.classList.toggle("light", mode === "light");
+    var meta = doc.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", mode === "light" ? "#f7f4ee" : "#08090a");
   }
 
-  function openSearch() {
-    if (!modal) return;
-    returnFocus = document.activeElement;
-    modal.hidden = false;
-    body.classList.add("search-open");
-    loadIndex().then(() => search(input ? input.value : ""));
-    window.setTimeout(() => input && input.focus(), 30);
-  }
+  var themeBtn = doc.getElementById("theme-toggle");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function (event) {
+      var next = root.classList.contains("light") ? "dark" : "light";
+      var rect = themeBtn.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
 
-  function closeSearch() {
-    if (!modal || modal.hidden) return;
-    modal.hidden = true;
-    body.classList.remove("search-open");
-    if (returnFocus && typeof returnFocus.focus === "function") returnFocus.focus();
-  }
+      root.style.setProperty("--wave-x", cx + "px");
+      root.style.setProperty("--wave-y", cy + "px");
 
-  if (openButton) openButton.addEventListener("click", openSearch);
-  if (modal) {
-    modal.querySelectorAll("[data-search-close]").forEach((button) => button.addEventListener("click", closeSearch));
-  }
-  if (input) {
-    input.addEventListener("input", () => search(input.value));
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowDown") {
-        event.preventDefault();
-        selectResult(selected + 1);
-      } else if (event.key === "ArrowUp") {
-        event.preventDefault();
-        selectResult(selected - 1);
-      } else if (event.key === "Enter" && selected >= 0) {
-        event.preventDefault();
-        const link = results && results.querySelectorAll(".search-result")[selected];
-        if (link) location.href = link.href;
+      var commit = function () {
+        applyTheme(next);
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (err) {}
+      };
+
+      if (doc.startViewTransition && !reduceMotion) {
+        doc.startViewTransition(commit);
+      } else {
+        commit();
       }
     });
   }
-  if (command) {
-    command.addEventListener("keydown", (event) => {
-      if (event.key !== "Tab") return;
-      const focusable = Array.from(command.querySelectorAll('button, input, a[href]')).filter(
-        (node) => !node.hidden && node.offsetParent !== null
-      );
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+
+  /* ---------------- 分段控件 ---------------- */
+
+  doc.querySelectorAll(".switch-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-pane");
+      doc.querySelectorAll(".switch-btn").forEach(function (other) {
+        var on = other === btn;
+        other.classList.toggle("is-on", on);
+        other.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      doc.querySelectorAll(".pane").forEach(function (pane) {
+        pane.hidden = pane.id !== "pane-" + key;
+      });
     });
-  }
-  document.addEventListener("keydown", (event) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
-    if ((event.key === "k" || event.key === "K") && (event.metaKey || event.ctrlKey)) {
-      event.preventDefault();
-      if (modal && modal.hidden) openSearch();
-      else closeSearch();
-    } else if (event.key === "/" && !typing && modal && modal.hidden) {
-      event.preventDefault();
-      openSearch();
-    } else if (event.key === "Escape") {
-      if (modal && !modal.hidden) closeSearch();
-      else if (mobileNav && !mobileNav.hidden) {
-        setMenu(false);
-        menuButton && menuButton.focus();
-      }
-    }
   });
 
-  // Abacus counters
-  async function counter(kind, key) {
-    const endpoint = "https://abacus.jasoncameron.dev/" + kind + "/" + (body.dataset.countNs || "") + "/" + key;
-    try {
-      const response = await fetch(endpoint, { signal: AbortSignal.timeout(6000) });
-      if (!response.ok) return null;
-      const data = await response.json();
-      return data && data.value;
-    } catch (error) {
-      return null;
+  /* ---------------- 搜索 ---------------- */
+
+  (function search() {
+    var layer = doc.getElementById("search-modal");
+    var input = doc.getElementById("search-input");
+    var hits = doc.getElementById("search-results");
+    var openBtn = doc.getElementById("search-open");
+    if (!layer || !input || !hits) return;
+
+    var index = null;
+    var items = [];
+    var active = -1;
+
+    function esc(text) {
+      return String(text).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
     }
-  }
-  function paintStat(selector, value) {
-    document.querySelectorAll(selector).forEach((node) => {
-      node.textContent = value == null ? "—" : value;
-      node.title = value == null ? "计数服务暂时连不上" : "";
-    });
-  }
-  async function initCounters() {
-    if (!body.dataset.countNs) return;
-    const pageKey = body.dataset.pageKey;
-    const pageViews = document.querySelector("[data-page-views]");
-    if (pageKey && pageViews) {
-      const views = await counter("hit", "page-" + pageKey);
-      pageViews.textContent = views == null ? "—" : views;
+
+    function hue(seed) {
+      var n = 0;
+      for (var i = 0; i < seed.length; i++) n = (n * 31 + seed.charCodeAt(i)) % 360;
+      return n;
     }
-    const siteViews = await counter("hit", "site-pv");
-    paintStat('[data-stat="pv"]', siteViews);
-    let seen = false;
-    try { seen = localStorage.getItem("zixuann-visited") === "1"; } catch (error) {}
-    const visitors = await counter(seen ? "get" : "hit", "site-uv");
-    try { localStorage.setItem("zixuann-visited", "1"); } catch (error) {}
-    paintStat('[data-stat="uv"]', visitors);
-  }
-  initCounters();
-})();
 
-/* ===== v6 · cinema interactions ===== */
-(function () {
-  "use strict";
-  const root = document.documentElement;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const fine = window.matchMedia("(pointer: fine)").matches;
-
-  // HUD 时钟
-  const clocks = document.querySelectorAll("[data-clock]");
-  if (clocks.length) {
-    const pad = (n) => String(n).padStart(2, "0");
-    const paint = () => {
-      const now = new Date();
-      const text = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
-      clocks.forEach((node) => { node.textContent = text; });
-    };
-    paint();
-    window.setInterval(paint, 1000);
-  }
-
-  // 数字滚动
-  const counters = Array.from(document.querySelectorAll("[data-count]"));
-  if (counters.length) {
-    const animate = (node) => {
-      const target = parseInt(node.dataset.count, 10);
-      if (!Number.isFinite(target) || reduce.matches) return;
-      const start = performance.now();
-      const duration = 1100;
-      const step = (now) => {
-        const t = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        node.textContent = String(Math.round(target * eased)).padStart(2, "0");
-        if (t < 1) requestAnimationFrame(step);
-        else node.textContent = String(target).padStart(2, "0");
-      };
-      node.textContent = "00";
-      requestAnimationFrame(step);
-    };
-    if ("IntersectionObserver" in window && !reduce.matches) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          animate(entry.target);
-          io.unobserve(entry.target);
+    function load() {
+      if (index) return Promise.resolve(index);
+      return fetch(siteRoot + "search-index.json")
+        .then(function (r) {
+          return r.ok ? r.json() : [];
+        })
+        .then(function (data) {
+          index = Array.isArray(data) ? data : [];
+          return index;
+        })
+        .catch(function () {
+          index = [];
+          return index;
         });
-      }, { threshold: 0.4 });
-      counters.forEach((node) => io.observe(node));
-    } else {
-      counters.forEach(animate);
     }
-  }
 
-  if (!reduce.matches && fine) {
-    // 磁吸按钮
-    Array.from(document.querySelectorAll(".button-primary, .round-link")).forEach((node) => {
-      node.classList.add("magnetic");
-      node.addEventListener("pointermove", (event) => {
-        const rect = node.getBoundingClientRect();
-        const dx = (event.clientX - (rect.left + rect.width / 2)) / rect.width;
-        const dy = (event.clientY - (rect.top + rect.height / 2)) / rect.height;
-        node.classList.add("is-pulling");
-        node.style.transform = "translate3d(" + (dx * 8).toFixed(2) + "px," + (dy * 6).toFixed(2) + "px,0)";
-      });
-      node.addEventListener("pointerleave", () => {
-        node.classList.remove("is-pulling");
-        node.style.transform = "";
-      });
-    });
+    function render(list, query) {
+      items = list;
+      active = list.length ? 0 : -1;
+      if (!list.length) {
+        hits.innerHTML = query
+          ? '<p class="hit-none">没找到「' + esc(query) + "」</p>"
+          : "";
+        return;
+      }
+      hits.innerHTML = list
+        .map(function (item, i) {
+          var h = hue(item.slug || item.title);
+          return (
+            '<a class="hit' + (i === 0 ? " is-on" : "") + '" href="' + siteRoot + esc(item.url) + '">' +
+            '<span class="hit-dot" style="background:hsl(' + h + ' 62% 58%)"></span>' +
+            '<span class="hit-body">' +
+            '<span class="hit-title">' + esc(item.title) + "</span>" +
+            '<span class="hit-meta">' + esc(item.date + " · " + item.category) + "</span>" +
+            "</span></a>"
+          );
+        })
+        .join("");
+    }
 
-    // 3D 倾斜
-    Array.from(document.querySelectorAll("[data-tilt]")).forEach((node) => {
-      let queued = false;
-      let rx = 0;
-      let ry = 0;
-      node.addEventListener("pointermove", (event) => {
-        const rect = node.getBoundingClientRect();
-        const px = (event.clientX - rect.left) / rect.width - 0.5;
-        const py = (event.clientY - rect.top) / rect.height - 0.5;
-        rx = (py * -4).toFixed(2);
-        ry = (px * 5).toFixed(2);
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => {
-          queued = false;
-          node.classList.add("is-tilting");
-          node.style.setProperty("--ty", rx + "deg");
-          node.style.setProperty("--tx", ry + "deg");
-        });
-      });
-      node.addEventListener("pointerleave", () => {
-        node.classList.remove("is-tilting");
-        node.style.removeProperty("--tx");
-        node.style.removeProperty("--ty");
-      });
-    });
-  }
-
-  // 跑马灯随滚动速度倾斜
-  const ticker = document.querySelector(".motion-ticker");
-  if (ticker && !reduce.matches) {
-    let last = window.scrollY;
-    let skew = 0;
-    let raf = 0;
-    const tick = () => {
-      skew *= 0.88;
-      ticker.style.setProperty("--tick-skew", skew.toFixed(2) + "deg");
-      if (Math.abs(skew) > 0.05) raf = requestAnimationFrame(tick);
-      else raf = 0;
-    };
-    window.addEventListener("scroll", () => {
-      const y = window.scrollY;
-      const delta = y - last;
-      last = y;
-      skew = Math.max(-3.5, Math.min(3.5, delta * 0.35));
-      if (!raf) raf = requestAnimationFrame(tick);
-    }, { passive: true });
-  }
-
-  // 主题切换：圆形擦除（不支持时交还给原有逻辑）
-  const themeButton = document.getElementById("theme-toggle");
-  if (
-    themeButton &&
-    typeof document.startViewTransition === "function" &&
-    !reduce.matches
-  ) {
-    document.addEventListener(
-      "click",
-      (event) => {
-        const target = event.target instanceof Element ? event.target.closest("#theme-toggle") : null;
-        if (!target) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-
-        const rect = target.getBoundingClientRect();
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
-        const radius = Math.hypot(
-          Math.max(x, window.innerWidth - x),
-          Math.max(y, window.innerHeight - y)
-        );
-        const meta = document.querySelector('meta[name="theme-color"]');
-
-        root.classList.add("theme-swap");
-        const transition = document.startViewTransition(() => {
-          const dark = root.classList.toggle("dark");
-          try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (error) {}
-          target.setAttribute("aria-label", dark ? "切换到浅色主题" : "切换到深色主题");
-          target.setAttribute("aria-pressed", String(dark));
-          if (meta) meta.setAttribute("content", dark ? "#0d1115" : "#f1ede4");
-        });
-        transition.ready
-          .then(() => {
-            const ease = "cubic-bezier(0.65, 0, 0.35, 1)";
-            root.animate(
-              { clipPath: ["circle(" + radius + "px at " + x + "px " + y + "px)", "circle(0px at " + x + "px " + y + "px)"] },
-              { duration: 560, easing: ease, pseudoElement: "::view-transition-old(root)" }
-            );
-            root.animate(
-              { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"] },
-              { duration: 560, easing: ease, pseudoElement: "::view-transition-new(root)" }
-            );
+    function run(query) {
+      var q = query.trim().toLowerCase();
+      if (!q) {
+        render([], "");
+        return;
+      }
+      load().then(function (list) {
+        var found = list
+          .filter(function (item) {
+            var hay = [item.title, item.summary, item.category]
+              .concat(item.tags || [])
+              .join(" ")
+              .toLowerCase();
+            return hay.indexOf(q) !== -1;
           })
-          .catch(() => {});
-        transition.finished
-          .then(() => root.classList.remove("theme-swap"))
-          .catch(() => root.classList.remove("theme-swap"));
-      },
-      true
-    );
-  }
+          .slice(0, 10);
+        render(found, query);
+      });
+    }
+
+    function open() {
+      layer.hidden = false;
+      body.style.overflow = "hidden";
+      load().then(function () {
+        input.value = "";
+        input.focus();
+        render([], "");
+      });
+    }
+
+    function close() {
+      layer.hidden = true;
+      body.style.overflow = "";
+    }
+
+    if (openBtn) openBtn.addEventListener("click", open);
+    doc.querySelectorAll("[data-search-close]").forEach(function (el) {
+      el.addEventListener("click", close);
+    });
+
+    input.addEventListener("input", function () {
+      run(input.value);
+    });
+
+    input.addEventListener("keydown", function (event) {
+      if (!items.length) return;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        var delta = event.key === "ArrowDown" ? 1 : -1;
+        active = (active + delta + items.length) % items.length;
+        Array.prototype.forEach.call(hits.querySelectorAll(".hit"), function (row, i) {
+          row.classList.toggle("is-on", i === active);
+          if (i === active) row.scrollIntoView({ block: "nearest" });
+        });
+      } else if (event.key === "Enter" && items[active]) {
+        event.preventDefault();
+        window.location.href = siteRoot + items[active].url;
+      }
+    });
+
+    doc.addEventListener("keydown", function (event) {
+      var meta = event.metaKey || event.ctrlKey;
+      if (meta && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (layer.hidden) open();
+        else close();
+      } else if (event.key === "Escape" && !layer.hidden) {
+        close();
+      }
+    });
+  })();
 })();

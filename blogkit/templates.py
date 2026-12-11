@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import hashlib
 import html
 from datetime import date
 
 from .config import (
+    ASSETS_DIR,
     AUTHOR,
     COUNT_NS,
     GISCUS,
@@ -15,40 +17,84 @@ from .config import (
     SITE_TITLE,
     SITE_URL,
     START_DATE,
-    WALINE_SERVER,
 )
 from .content import Post, SiteStats, by_category, by_tag, by_year, related_posts
 
 e = html.escape
 
 
-def icon(name: str) -> str:
-    icons = {
-        "search": '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
-        "menu": '<path d="M4 8h16M4 16h16"/>',
-        "close": '<path d="m6 6 12 12M18 6 6 18"/>',
-        "sun": (
-            '<circle cx="12" cy="12" r="4"/>'
-            '<path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2'
-            'M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>'
-        ),
-        "moon": '<path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2Z"/>',
-        "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
-        "up-right": '<path d="M7 17 17 7M8 7h9v9"/>',
-    }
+def asset_version(name: str) -> str:
+    path = ASSETS_DIR / name
+    if not path.exists():
+        return "0"
+    return hashlib.sha1(path.read_bytes()).hexdigest()[:8]
+
+
+# 每篇文章一个稳定的"光谱"，按标题哈希取色相。
+# 色相限制在暖色区间（朱红→橙→赭），保证全站是一个调子，不会冒蓝绿。
+def spectrum(seed: str) -> tuple[str, str, str]:
+    digest = hashlib.sha1(seed.encode("utf-8")).hexdigest()
+    hue = 2 + int(digest[:4], 16) % 20
+    second = (hue + 14) % 360
     return (
-        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" '
-        f'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" '
-        f'stroke-linejoin="round">{icons[name]}</svg>'
+        f"hsl({hue} 66% 52%)",
+        f"hsl({second} 60% 34%)",
+        f"hsl({(hue + 350) % 360} 30% 12%)",
     )
 
 
-def nav_links(prefix: str, active: str) -> str:
-    links = []
+def spectrum_css(seed: str) -> str:
+    a, b, c = spectrum(seed)
+    return f"radial-gradient(120% 120% at 20% 15%,{a} 0%,{b} 42%,{c} 100%)"
+
+
+_ICON = {
+    "search": '<circle cx="11" cy="11" r="6.4"/><path d="m15.8 15.8 3.9 3.9"/>',
+    "close": '<path d="m6.8 6.8 10.4 10.4M17.2 6.8 6.8 17.2"/>',
+    "sun": (
+        '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2'
+        'M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>'
+    ),
+    "moon": '<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4Z"/>',
+    "arrow-down": '<path d="M12 4v15M6 13l6 6 6-6"/>',
+    "arrow-right": '<path d="M4 12h15M13 6l6 6-6 6"/>',
+    "arrow-left": '<path d="M20 12H5M11 6l-6 6 6 6"/>',
+    "rss": '<path d="M5 18.5a1.2 1.2 0 1 0 0-.1Z"/><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/>',
+    "dot": '<circle cx="12" cy="12" r="3.4"/>',
+}
+
+
+def icon(name: str) -> str:
+    return (
+        f'<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" '
+        f'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" '
+        f'stroke-linejoin="round">{_ICON.get(name, "")}</svg>'
+    )
+
+
+def nav_html(prefix: str, active: str) -> str:
+    parts = []
     for label, href, key in NAV:
-        current = ' class="is-active" aria-current="page"' if key == active else ""
-        links.append(f'<a href="{prefix}{href}"{current}>{label}</a>')
-    return "".join(links)
+        cls = ' class="is-on"' if key == active else ""
+        cur = ' aria-current="page"' if key == active else ""
+        parts.append(f'<a href="{prefix}{href}"{cls}{cur}>{label}</a>')
+    return "".join(parts)
+
+
+def banner(prefix: str, active: str, *, overlay: bool = False) -> str:
+    cls = "bar bar-overlay" if overlay else "bar"
+    return f"""<header class="{cls}" id="bar">
+  <div class="bar-in">
+    <a class="brand" href="{prefix}index.html">{e(SITE_NAME)}<span>的大窝</span></a>
+    <nav class="bar-nav" aria-label="主导航">{nav_html(prefix, active)}</nav>
+    <div class="bar-tools">
+      <button class="tool" id="search-open" type="button" aria-label="搜索">{icon("search")}</button>
+      <button class="tool" id="theme-toggle" type="button" aria-label="切换明暗">
+        <span class="t-sun">{icon("sun")}</span><span class="t-moon">{icon("moon")}</span>
+      </button>
+    </div>
+  </div>
+</header>"""
 
 
 def shell(
@@ -60,434 +106,300 @@ def shell(
     description: str = "",
     canonical: str = "",
     og_image: str = "",
-    page_key: str = "",
     body_class: str = "",
+    overlay_bar: bool = False,
 ) -> str:
     page_title = SITE_TITLE if title == SITE_TITLE else f"{title} · {SITE_NAME}"
     description = description or SITE_DESC
     canonical_url = f"{SITE_URL}/{canonical.lstrip('/')}" if canonical else f"{SITE_URL}/"
-    og_path = og_image or "assets/valorant/hero-jett.jpg"
+    og_path = og_image or "assets/avatar.jpg"
     og_url = og_path if og_path.startswith("http") else f"{SITE_URL}/{og_path.lstrip('../')}"
-    year = date.today().year
-    page_attr = f' data-page-key="{e(page_key)}"' if page_key else ""
+    css_v = asset_version("style.css")
+    js_v = asset_version("app.js")
 
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(page_title)}</title>
 <meta name="description" content="{e(description)}">
 <meta name="author" content="{AUTHOR}">
-<meta name="theme-color" content="#f1ede4">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#08090a">
 <link rel="canonical" href="{e(canonical_url)}">
 <meta property="og:title" content="{e(page_title)}">
 <meta property="og:description" content="{e(description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{e(canonical_url)}">
 <meta property="og:image" content="{e(og_url)}">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary">
 <link rel="alternate" type="application/rss+xml" title="{e(SITE_NAME)}" href="{prefix}feed.xml">
 <link rel="icon" href="{prefix}assets/avatar.jpg" type="image/jpeg">
-<link rel="preload" href="{prefix}assets/fonts/lxgw-wenkai-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{prefix}assets/fonts/noto-serif-sc-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{prefix}assets/fonts/fonts.css">
-<link rel="stylesheet" href="{prefix}assets/style.css">
+<link rel="stylesheet" href="{prefix}assets/style.css?v={css_v}">
 <script>
 document.documentElement.classList.add('js');
-try {{ if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark'); }} catch (e) {{}}
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {{
-  document.documentElement.classList.add('motion-ready');
-  setTimeout(function () {{
-    if (!document.documentElement.classList.contains('motion-loaded')) {{
-      document.documentElement.classList.remove('motion-ready');
-    }}
-  }}, 3500);
-}}
-</script>
-<script type="speculationrules">
-{{"prerender":[{{"where":{{"href_matches":"/*"}},"eagerness":"moderate"}}]}}
+try {{
+  var t = localStorage.getItem('theme');
+  if (t === 'light') document.documentElement.classList.add('light');
+}} catch (err) {{}}
 </script>
 </head>
-<body class="{body_class}" data-count-ns="{COUNT_NS}"{page_attr}>
-<a class="skip-link" href="#main">跳到正文</a>
-<div class="progress" id="progress" aria-hidden="true"></div>
-<header class="site-header" id="site-header">
-  <a class="brand" href="{prefix}index.html" aria-label="{e(SITE_NAME)}首页">
-    <img src="{prefix}assets/avatar.jpg" alt="" width="40" height="40">
-    <span class="brand-copy"><strong>{e(SITE_NAME)}</strong><small>GUI_GE / FIELD NOTES</small></span>
-  </a>
-  <nav class="desktop-nav" aria-label="主导航">{nav_links(prefix, active)}</nav>
-  <div class="header-actions">
-    <button class="header-button search-trigger" id="search-open" type="button" aria-label="搜索文章" aria-haspopup="dialog">
-      {icon("search")}<span>搜索</span><kbd>Ctrl K</kbd>
-    </button>
-    <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="切换明暗主题">
-      <span class="theme-icon sun">{icon("sun")}</span>
-      <span class="theme-icon moon">{icon("moon")}</span>
-    </button>
-    <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-nav">
-      <span class="menu-open">{icon("menu")}</span><span class="menu-close">{icon("close")}</span>
-    </button>
-  </div>
-</header>
-<nav class="mobile-nav" id="mobile-nav" aria-label="移动端导航" hidden>
-  {nav_links(prefix, active)}
-  <a href="{prefix}feed.xml" class="mobile-nav-extra">RSS 订阅 {icon("up-right")}</a>
-</nav>
+<body class="{body_class}" data-count-ns="{COUNT_NS}">
+<a class="skip" href="#main">跳到正文</a>
+<div class="rail-progress" id="progress" aria-hidden="true"></div>
+{banner(prefix, active, overlay=overlay_bar)}
 {body}
-<footer class="site-footer">
-  <div class="footer-top">
-    <div>
-      <a class="footer-brand" href="{prefix}index.html">{e(SITE_NAME)}的大窝</a>
-      <p>{e(SITE_SUB)}</p>
-    </div>
-    <nav class="footer-links" aria-label="页脚导航">
+<footer class="foot">
+  <div class="foot-in">
+    <p class="foot-name">{e(SITE_NAME)}的大窝</p>
+    <p class="foot-line">{e(SITE_SUB)}</p>
+    <nav class="foot-nav" aria-label="页脚">
       <a href="{prefix}archive.html">归档</a>
+      <a href="{prefix}categories.html">分类</a>
       <a href="{prefix}projects.html">项目</a>
       <a href="{prefix}about.html">关于</a>
-      <a href="{prefix}feed.xml">RSS</a>
+      <a href="{prefix}feed.xml">{icon("rss")} RSS</a>
     </nav>
+    <p class="foot-copy">© {date.today().year} {e(SITE_NAME)}</p>
   </div>
-  <div class="footer-bottom">
-    <span>© {year} {e(SITE_NAME)} · 本站内容未经许可请勿转载</span>
-    <span class="footer-stats">
-      <span>访客 <b data-stat="uv">—</b></span>
-      <span>浏览 <b data-stat="pv">—</b></span>
-    </span>
-  </div>
-  <div class="footer-mega" aria-hidden="true">{e(SITE_NAME)}的大窝</div>
 </footer>
-<div class="search-shell" id="search-modal" hidden>
-  <button class="search-backdrop" type="button" data-search-close aria-label="关闭搜索"></button>
-  <section class="command" role="dialog" aria-modal="true" aria-labelledby="search-title">
-    <header class="command-head">
-      <div><span class="command-kicker">SEARCH / 全站检索</span><h2 id="search-title">找一段记录</h2></div>
-      <button class="icon-button" type="button" data-search-close aria-label="关闭搜索">{icon("close")}</button>
-    </header>
-    <label class="sr-only" for="search-input">搜索标题、摘要、标签</label>
-    <input id="search-input" type="search" placeholder="标题、摘要、标签…" autocomplete="off" spellcheck="false">
-    <div class="search-results" id="search-results" role="listbox" aria-label="搜索结果"></div>
-    <footer class="command-foot"><span>↑ ↓ 选择</span><span>Enter 打开</span><span>Esc 关闭</span></footer>
+
+<div class="search" id="search-modal" hidden>
+  <button class="search-veil" type="button" data-search-close aria-label="关闭"></button>
+  <section class="search-box" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="sr-only">搜索</h2>
+    <div class="search-field">
+      {icon("search")}
+      <label class="sr-only" for="search-input">关键词</label>
+      <input id="search-input" type="search" placeholder="找一段记录" autocomplete="off" spellcheck="false">
+      <button class="search-esc" type="button" data-search-close>ESC</button>
+    </div>
+    <div class="search-hits" id="search-results" role="listbox" aria-label="结果"></div>
   </section>
 </div>
-<script src="{prefix}assets/app.js" defer></script>
+<script src="{prefix}assets/app.js?v={js_v}" defer></script>
 </body>
 </html>
 """
 
 
-def hero(posts: list[Post], stats: SiteStats) -> str:
+# ---------------------------------------------------------------- 首页
+
+def hero_block(posts: list[Post], stats: SiteStats) -> str:
     latest = posts[0] if posts else None
-    latest_link = (
-        f'<a class="button button-primary" href="posts/{e(latest.slug)}.html">'
-        f'读最新一篇 {icon("arrow")}</a>'
+    latest_line = (
+        f'<a class="hero-cta" href="posts/{e(latest.slug)}.html">'
+        f'<span>最近一件</span><strong>{e(latest.title)}</strong>{icon("arrow-down")}</a>'
         if latest
         else ""
     )
-    return f"""
-<section class="home-hero" aria-labelledby="home-title">
-  <div class="hero-canvas" aria-hidden="true">
-    <div class="hero-stage-card"><img src="assets/valorant/hero-a2.jpg" alt="" fetchpriority="high"><span class="stage-label">SUNSET / ALLEY — FIELD NOTES</span></div>
-    <div class="hero-grade"></div>
-    <div class="hero-gridlines"></div>
-    <div class="hero-wordmark">归舸</div>
-    <div class="hero-scan"></div>
-    <span class="hero-tick tl"></span><span class="hero-tick tr"></span>
-    <span class="hero-tick bl"></span><span class="hero-tick br"></span>
-    <div class="hero-hud">
-      <span class="hud-rec"><i></i>REC</span>
-      <span>ZIXUANN.TOP</span>
-      <span class="hud-time" data-clock>--:--:--</span>
-      <span class="hud-frame">SCENE 01 / 05</span>
-    </div>
-  </div>
-  <div class="hero-grid">
+    orbit = f'<div class="hero-orbit" aria-hidden="true" style="--spectrum:{spectrum_css(latest.slug) if latest else "none"}">' \
+            f'<span class="orbit-ring"></span><span class="orbit-ring orbit-ring-2"></span>' \
+            f'<span class="orbit-core"></span></div>'
+    return f"""<section class="hero" id="top">
+  <canvas class="hero-canvas" id="ink" aria-hidden="true"></canvas>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-in">
     <div class="hero-copy">
-      <p class="eyebrow"><span>PERSONAL FIELD NOTES</span><span>EST. 2026</span></p>
-      <h1 id="home-title" class="hero-title">
-        <span class="sr-only">归舸的大窝</span>
-        <span class="hero-title-visual" aria-hidden="true" data-split>归舸的<span class="hero-title-accent">大窝</span></span>
+      <p class="hero-kicker" data-enter>PERSONAL LOG · {START_DATE.replace("-", ".")}</p>
+      <h1 class="hero-title" data-enter>
+        <span class="hl">{e(SITE_NAME)}的</span><br>
+        <span class="hl hl-soft">大窝</span>
       </h1>
-      <p class="hero-deck">{e(SITE_SUB)}。<br>技术、游戏、生活，和还没想明白的事，都先放在这里。</p>
-      <div class="hero-actions">
-        {latest_link}
-        <a class="text-link" href="about.html">先认识一下 {icon("up-right")}</a>
-      </div>
-      <dl class="hero-figures">
-        <div><dt>记录</dt><dd data-count="{stats.posts}">{stats.posts:02d}</dd></div>
-        <div><dt>分类</dt><dd data-count="{stats.categories}">{stats.categories:02d}</dd></div>
-        <div><dt>始于</dt><dd>2026.10</dd></div>
-      </dl>
+      <p class="hero-sub" data-enter>
+        <span class="typed" data-typed="{e(SITE_SUB)}"></span><span class="caret" aria-hidden="true"></span>
+      </p>
     </div>
-    <figure class="hero-portrait">
-      <span class="portrait-ring" aria-hidden="true"></span>
-      <div class="portrait-frame">
-        <img src="assets/avatar.jpg" alt="归舸的头像" width="640" height="640">
-        <span class="portrait-stamp">GUI_GE</span>
-      </div>
-      <figcaption>
-        <span><b>{e(SITE_NAME)}</b> / 16</span>
-        <span>VALORANT · CODE · NOTES</span>
-      </figcaption>
-      <span class="portrait-note" aria-hidden="true">慢慢记</span>
-    </figure>
+    {orbit}
   </div>
-  <a class="scroll-cue" href="#journal"><span>往下翻</span><i></i></a>
+  <div class="hero-foot">
+    <dl class="hero-stats" data-enter>
+      <div><dt>记录</dt><dd data-count="{stats.posts}">{stats.posts}</dd></div>
+      <div><dt>天</dt><dd id="days" data-start="{START_DATE}">—</dd></div>
+      <div><dt>分类</dt><dd data-count="{stats.categories}">{stats.categories}</dd></div>
+    </dl>
+    {latest_line}
+    <a class="hero-scroll" href="#stream" aria-label="往下翻">{icon("arrow-down")}</a>
+  </div>
 </section>"""
 
 
-def lead_story(post: Post) -> str:
-    badge = '<span class="label-accent">精选</span>' if post.featured else ""
-    return f"""
-<article class="lead-story">
-  <a class="lead-media" data-tilt href="posts/{e(post.slug)}.html" aria-label="阅读 {e(post.title)}">
-    <img src="{e(post.cover)}" alt="" width="1200" height="760" decoding="async">
-    <span class="lead-number">NO. {post.date[5:7]}.{post.date[8:10] if len(post.date) > 9 else ""}</span>
-  </a>
-  <div class="lead-copy">
-    <p class="eyebrow">{badge}<span>{e(post.category)}</span><span>{e(post.date)}</span></p>
-    <h2><a href="posts/{e(post.slug)}.html">{e(post.title)}</a></h2>
-    <p>{e(post.summary)}</p>
-    <div class="lead-foot">
-      <span>{post.minutes} 分钟 · {post.words} 字</span>
-      <a class="round-link" href="posts/{e(post.slug)}.html" aria-label="阅读全文">{icon("arrow")}</a>
+def stream_item(post: Post, index: int) -> str:
+    mm = post.date[5:7] if len(post.date) >= 7 else ""
+    dd = post.date[8:10] if len(post.date) >= 10 else ""
+    year = post.date[:4]
+    tags = "".join(f"<span>{e(t)}</span>" for t in post.tags[:2])
+    return f"""<article class="beat" data-beat data-index="{index}">
+  <div class="beat-grid">
+    <div class="beat-date" aria-hidden="true">
+      <span class="beat-mm">{e(mm)}</span>
+      <span class="beat-dd">{e(dd)}</span>
+      <span class="beat-yy">{e(year)}</span>
+    </div>
+    <div class="beat-body">
+      <p class="beat-tags">{tags}<span>{e(post.category)}</span><span>{post.minutes} 分钟</span></p>
+      <h2><a href="posts/{e(post.slug)}.html">{e(post.title)}</a></h2>
+      <p class="beat-sum">{e(post.summary)}</p>
+      <span class="beat-more" aria-hidden="true">{icon("arrow-right")}</span>
+    </div>
+    <div class="beat-art" aria-hidden="true" style="--spectrum:{spectrum_css(post.slug)}">
+      <span class="beat-art-ring"></span>
+      <span class="beat-art-core"></span>
     </div>
   </div>
 </article>"""
-
-
-def latest_list(posts: list[Post]) -> str:
-    items = "".join(
-        f"""<li>
-  <a href="posts/{e(post.slug)}.html">
-    <span class="latest-index">{index:02d}</span>
-    <span class="latest-copy">
-      <small>{e(post.date)} · {e(post.category)}</small>
-      <strong>{e(post.title)}</strong>
-    </span>
-    {icon("up-right")}
-  </a>
-</li>"""
-        for index, post in enumerate(posts, start=1)
-    )
-    return f'<ol class="latest-list">{items}</ol>'
-
-
-def journal_item(post: Post, index: int) -> str:
-    tags = "".join(f"<span>#{e(tag)}</span>" for tag in post.tags)
-    return f"""
-<article class="journal-item">
-  <div class="journal-aside"><span>{index:02d}</span><time datetime="{e(post.date)}">{e(post.date[5:])}</time></div>
-  <div class="journal-copy">
-    <p class="journal-category">{e(post.category)} · {post.minutes} 分钟</p>
-    <h3><a href="posts/{e(post.slug)}.html">{e(post.title)}</a></h3>
-    <p class="journal-summary">{e(post.summary)}</p>
-    <div class="tag-line">{tags}</div>
-  </div>
-  <a class="journal-thumb" href="posts/{e(post.slug)}.html" aria-label="阅读 {e(post.title)}">
-    <img src="{e(post.cover)}" alt="" loading="lazy" decoding="async">
-  </a>
-</article>"""
-
-
-def profile_card(prefix: str = "") -> str:
-    return f"""
-<section class="rail-card profile-card">
-  <div class="profile-head">
-    <img src="{prefix}assets/avatar.jpg" alt="归舸的头像" loading="lazy" width="72" height="72">
-    <div><span class="rail-label">ABOUT</span><h2>{e(SITE_NAME)}</h2></div>
-  </div>
-  <p>{e(SITE_BIO)}</p>
-  <div class="profile-links"><a href="{prefix}about.html">关于</a><a href="{prefix}projects.html">项目</a><a href="{prefix}feed.xml">RSS</a></div>
-</section>"""
-
-
-def stats_card(stats: SiteStats, prefix: str = "") -> str:
-    return f"""
-<section class="rail-card">
-  <div class="rail-heading"><span class="rail-label">SITE INDEX</span><h2>这一站</h2></div>
-  <dl class="stat-grid">
-    <div><dt>文章</dt><dd>{stats.posts}</dd></div>
-    <div><dt>分类</dt><dd>{stats.categories}</dd></div>
-    <div><dt>标签</dt><dd>{stats.tags}</dd></div>
-    <div><dt>字数</dt><dd>{stats.words}</dd></div>
-    <div><dt>运行</dt><dd><span id="run-days" data-start="{START_DATE}">—</span></dd></div>
-    <div><dt>更新</dt><dd>{e(stats.last_activity[5:] if stats.last_activity else "—")}</dd></div>
-  </dl>
-</section>"""
-
-
-def tags_card(posts: list[Post], prefix: str = "") -> str:
-    groups = by_tag(posts)
-    chips = "".join(
-        f'<a class="tag-chip" href="{prefix}tags.html#{e(tag)}">#{e(tag)}<sup>{len(items)}</sup></a>'
-        for tag, items in list(groups.items())[:12]
-    )
-    return f'<section class="rail-card"><div class="rail-heading"><span class="rail-label">TAGS</span><h2>常用标签</h2></div><div class="tag-cloud">{chips}</div></section>'
-
-
-def ticker() -> str:
-    terms = ("记录", "技术", "游戏", "生活", "灵感", "未命名", "慢慢记")
-    items = "".join(f"<span>{term}</span><i>·</i>" for term in terms)
-    return (
-        '<div class="motion-ticker" aria-hidden="true">'
-        f'<div class="ticker-track">{items}{items}</div>'
-        "</div>"
-    )
 
 
 def home_page(posts: list[Post], stats: SiteStats) -> str:
     if not posts:
         return shell(
             "还没有文章",
-            '<div class="empty-state"><h1>还没有文章</h1><p>把第一篇 Markdown 放进 posts/ 就会出现在这里。</p></div>',
+            '<main id="main" class="page"><h1 class="h1">还没有文章</h1>'
+            '<p class="lede">把第一篇 Markdown 放进 posts/ 就会出现在这里。</p></main>',
             active="home",
         )
-    lead = posts[0]
-    latest = posts[1:4]
-    remaining = posts[1:]
-    journal = "".join(journal_item(post, index) for index, post in enumerate(remaining, start=2))
-    body = f"""
-<div class="hero-stage">
-  {hero(posts, stats)}
-</div>
-<main id="main" class="home-main">
-  {ticker()}
-  <section class="lead-layout">
-    {lead_story(lead)}
-    <aside class="latest-panel">
-      <div class="section-heading"><div><span class="section-kicker">RECENT</span><h2>最近写的</h2></div></div>
-      {latest_list(latest)}
-    </aside>
-  </section>
-  <section class="journal-section" id="journal">
-    <div class="section-heading wide">
-      <div><span class="section-kicker">JOURNAL</span><h2>日志</h2></div>
-      <a class="text-link" href="archive.html">全部归档 {icon("arrow")}</a>
-    </div>
-    <div class="journal-layout">
-      <div class="journal-list">{journal}</div>
-      <aside class="home-rail">
-        {profile_card()}
-        {stats_card(stats)}
-        {tags_card(posts)}
-      </aside>
-    </div>
-  </section>
+    beats = "".join(stream_item(p, i) for i, p in enumerate(posts))
+    body = f"""{hero_block(posts, stats)}
+<main id="main" class="stream" data-stream>
+  <div class="stream-head">
+    <h2>六件事</h2>
+    <p>往下滚，时间会往前走。</p>
+  </div>
+  {beats}
+  <div class="stream-end">
+    <a class="end-link" href="archive.html">看完整时间轴 {icon("arrow-right")}</a>
+  </div>
 </main>"""
-    return shell(
-        SITE_TITLE,
-        body,
-        active="home",
-        description=SITE_DESC,
-        canonical="",
-    )
+    return shell(SITE_TITLE, body, active="home", description=SITE_DESC,
+                 canonical="", overlay_bar=True)
 
 
-def collection_head(kicker: str, title: str, description: str, meta: str = "") -> str:
-    return f"""
-<header class="collection-head">
-  <p class="eyebrow"><span>{e(kicker)}</span><span>{e(meta)}</span></p>
-  <h1><span class="sr-only">{e(title)}</span><span aria-hidden="true" data-split>{e(title)}</span></h1>
-  <p>{e(description)}</p>
-</header>"""
-
+# ---------------------------------------------------------------- 归档（时间轴）
 
 def archive_page(posts: list[Post], stats: SiteStats) -> str:
-    sections = []
+    blocks = []
     for year, items in by_year(posts).items():
         rows = "".join(
-            f"""<li>
-  <time datetime="{e(post.date)}">{e(post.date[5:])}</time>
-  <a href="posts/{e(post.slug)}.html">{e(post.title)}</a>
-  <span>{e(post.category)}</span>
+            f"""<li class="node">
+  <span class="node-dot" aria-hidden="true"></span>
+  <span class="node-date">{e(p.date[5:])}</span>
+  <a class="node-link" href="posts/{e(p.slug)}.html">{e(p.title)}</a>
+  <span class="node-cat">{e(p.category)}</span>
 </li>"""
-            for post in items
+            for p in items
         )
-        sections.append(
-            f'<section class="archive-year"><h2>{e(year)}<sup>{len(items):02d}</sup></h2><ol>{rows}</ol></section>'
+        blocks.append(
+            f'<section class="year"><h2 class="year-label">{e(year)}</h2>'
+            f'<ol class="nodes">{rows}</ol></section>'
         )
-    body = f"""
-<main id="main" class="page-wrap">
-  {collection_head("ARCHIVE / 索引", "全部记录", "按时间往回翻。长文、短记和没头没尾的想法都在这里。", f"{stats.posts:02d} ENTRIES")}
-  <div class="archive-list">{''.join(sections)}</div>
+    body = f"""<main id="main" class="page axis-page">
+  <header class="page-head">
+    <p class="kicker">TIMELINE</p>
+    <h1 class="h1">时间轴</h1>
+    <p class="lede">{stats.posts} 件事，从 {START_DATE} 到现在。</p>
+  </header>
+  <div class="axis" data-axis>{''.join(blocks)}</div>
 </main>"""
-    return shell("归档", body, active="archive", canonical="archive.html", description="归舸的大窝全部文章归档。")
+    return shell("时间轴", body, active="archive", canonical="archive.html",
+                 description="归舸的大窝全部记录，按时间排列。")
 
+
+# ---------------------------------------------------------------- 分类 / 标签
 
 def categories_page(posts: list[Post]) -> str:
-    groups = by_category(posts)
-    chips = "".join(
-        f'<a class="tag-chip" href="#{e(name)}">{e(name)}<sup>{len(items)}</sup></a>'
-        for name, items in groups.items()
+    cats = by_category(posts)
+    tags = by_tag(posts)
+    cat_html = "".join(
+        f"""<section class="cat"><h2 class="cat-name">{e(name)}<sup>{len(items)}</sup></h2>
+<ol class="cat-list">{''.join(
+    f'<li><a href="posts/{e(p.slug)}.html">'
+    f'<span class="cat-date">{e(p.date[5:])}</span>{e(p.title)}</a></li>'
+    for p in items)}</ol></section>"""
+        for name, items in cats.items()
     )
-    sections = "".join(
-        f"""<section class="taxonomy-group" id="{e(name)}">
-  <header><span class="section-kicker">CATEGORY</span><h2>{e(name)}<sup>{len(items):02d}</sup></h2></header>
-  <ol class="entry-list">{''.join(f'<li><time>{e(post.date)}</time><a href="posts/{e(post.slug)}.html">{e(post.title)}</a></li>' for post in items)}</ol>
-</section>"""
-        for name, items in groups.items()
+    tag_html = "".join(
+        f'<a class="tag" href="#tag-{e(name)}">{e(name)}<sup>{len(items)}</sup></a>'
+        for name, items in tags.items()
     )
-    body = f"""
-<main id="main" class="page-wrap">
-  {collection_head("CATEGORIES", "分类", "按主题找一个方向。", f"{len(groups):02d} GROUPS")}
-  <div class="taxonomy-chips">{chips}</div>
-  <div class="taxonomy-list">{sections}</div>
+    tag_sections = "".join(
+        f"""<section class="cat" id="tag-{e(name)}"><h2 class="cat-name">{e(name)}<sup>{len(items)}</sup></h2>
+<ol class="cat-list">{''.join(
+    f'<li><a href="posts/{e(p.slug)}.html">'
+    f'<span class="cat-date">{e(p.date[5:])}</span>{e(p.title)}</a></li>'
+    for p in items)}</ol></section>"""
+        for name, items in tags.items()
+    )
+    body = f"""<main id="main" class="page">
+  <header class="page-head">
+    <p class="kicker">INDEX</p>
+    <h1 class="h1">分类和标签</h1>
+    <p class="lede">{len(cats)} 个分类，{len(tags)} 个标签。</p>
+  </header>
+  <div class="switch" role="tablist">
+    <button class="switch-btn is-on" role="tab" aria-selected="true" data-pane="cat">分类</button>
+    <button class="switch-btn" role="tab" aria-selected="false" data-pane="tag">标签</button>
+  </div>
+  <div class="pane" id="pane-cat">{cat_html}</div>
+  <div class="pane" id="pane-tag" hidden>{'<div class="tag-cloud">' + tag_html + '</div>' + tag_sections}</div>
 </main>"""
-    return shell("分类", body, active="categories", canonical="categories.html", description="按分类浏览归舸的大窝文章。")
+    return shell("分类", body, active="categories", canonical="categories.html",
+                 description="按分类和标签浏览归舸的大窝。")
 
 
 def tags_page(posts: list[Post]) -> str:
+    """标签页已并入分类页；这里给旧地址一个跳转页。"""
     groups = by_tag(posts)
-    chips = "".join(
-        f'<a class="tag-chip" href="#{e(tag)}">#{e(tag)}<sup>{len(items)}</sup></a>'
+    links = "".join(
+        f'<li><a class="cat-list-item" href="categories.html#tag-{e(tag)}">'
+        f'<span class="cat-date">{len(items):02d}</span>{e(tag)}</a></li>'
         for tag, items in groups.items()
     )
-    sections = "".join(
-        f"""<section class="taxonomy-group" id="{e(tag)}">
-  <header><span class="section-kicker">TAG</span><h2>#{e(tag)}<sup>{len(items):02d}</sup></h2></header>
-  <ol class="entry-list">{''.join(f'<li><time>{e(post.date)}</time><a href="posts/{e(post.slug)}.html">{e(post.title)}</a></li>' for post in items)}</ol>
-</section>"""
-        for tag, items in groups.items()
-    )
-    body = f"""
-<main id="main" class="page-wrap">
-  {collection_head("TAGS", "标签", "细一点的关键词，偶尔比分类更准确。", f"{len(groups):02d} TAGS")}
-  <div class="taxonomy-chips">{chips}</div>
-  <div class="taxonomy-list">{sections}</div>
-</main>"""
-    return shell("标签", body, active="tags", canonical="tags.html", description="按标签浏览归舸的大窝文章。")
+    body = f"""<main id="main" class="page doc">
+  <header class="page-head">
+    <p class="kicker">REDIRECT</p>
+    <h1 class="h1">标签</h1>
+    <p class="lede">标签已经并进分类页了。这里留一个旧地址的入口。</p>
+  </header>
+  <ol class="cat-list">{links}</ol>
+</main>
+<meta http-equiv="refresh" content="2;url=categories.html">"""
+    return shell("标签", body, active="categories", canonical="tags.html",
+                 description="标签已合并到分类页。")
 
+
+# ---------------------------------------------------------------- 关于 / 项目 / 404
 
 def static_page(title: str, kicker: str, description: str, content: str, active: str) -> str:
-    body = f"""
-<main id="main" class="page-wrap">
-  {collection_head(kicker, title, description)}
-  <article class="prose page-prose">{content}</article>
+    face = ""
+    if active == "about":
+        face = '<figure class="face"><img src="assets/avatar.jpg" alt="归舸的头像" width="96" height="96"></figure>'
+    body = f"""<main id="main" class="page doc">
+  {face}
+  <header class="page-head">
+    <p class="kicker">{e(kicker)}</p>
+    <h1 class="h1">{e(title)}</h1>
+    <p class="lede">{e(description)}</p>
+  </header>
+  <article class="prose">{content}</article>
 </main>"""
     return shell(title, body, active=active, canonical=f"{active}.html", description=description)
 
 
+# ---------------------------------------------------------------- 文章
+
 def comments() -> str:
-    if not WALINE_SERVER:
-        return f"""
-<section class="comments">
-  <div class="section-heading"><div><span class="section-kicker">ECHO</span><h2>回声</h2></div></div>
-  <p class="comments-note">欢迎留言、点赞。登录 GitHub 账号即可参与。</p>
-  <script src="https://giscus.app/client.js" data-repo="{GISCUS['repo']}" data-repo-id="{GISCUS['repo_id']}" data-category="{GISCUS['category']}" data-category-id="{GISCUS['category_id']}" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async></script>
-  <p class="comments-fallback" data-comments-fallback hidden>评论服务暂时连不上，稍后刷新再试。</p>
-</section>"""
-    return f"""
-<section class="comments">
-  <div class="section-heading"><div><span class="section-kicker">ECHO</span><h2>回声</h2></div></div>
-  <p class="comments-note">欢迎留言。昵称和邮箱就能发，邮箱不会公开。</p>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@waline/client@v3/dist/waline.css">
-  <div id="waline" class="comments-widget"></div>
-  <p class="comments-fallback" data-comments-fallback hidden>评论服务暂时连不上，稍后刷新再试。</p>
-  <script type="module">
-    import {{ init }} from 'https://cdn.jsdelivr.net/npm/@waline/client@v3/dist/waline.js';
-    init({{ el: '#waline', serverURL: '{WALINE_SERVER.rstrip("/")}', lang: 'zh-CN', requiredMeta: ['nick', 'mail'], meta: ['nick', 'mail', 'link'], placeholder: '随便聊聊。', dark: 'html.dark' }});
-  </script>
+    return f"""<section class="talk">
+  <h2 class="talk-h">留言</h2>
+  <p class="talk-note">用 GitHub 账号登录就能写。</p>
+  <script src="https://giscus.app/client.js"
+    data-repo="{GISCUS['repo']}" data-repo-id="{GISCUS['repo_id']}"
+    data-category="{GISCUS['category']}" data-category-id="{GISCUS['category_id']}"
+    data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+    data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme"
+    data-lang="zh-CN" crossorigin="anonymous" async></script>
 </section>"""
 
 
@@ -495,97 +407,78 @@ def toc_html(post: Post, mobile: bool = False) -> str:
     if not post.headings:
         return ""
     links = "".join(
-        f'<a class="toc-level-{heading.level}" href="#{heading.anchor}">{e(heading.title)}</a>'
-        for heading in post.headings
+        f'<a class="toc-a toc-l{h.level}" href="#{h.anchor}">{e(h.title)}</a>'
+        for h in post.headings
     )
     if mobile:
-        return f'<details class="toc-mobile"><summary>本文目录 <span>{len(post.headings):02d}</span></summary><nav>{links}</nav></details>'
-    return f'<nav class="toc-nav" aria-label="本文目录">{links}</nav>'
+        return (f'<details class="toc-m"><summary>目录<span>{len(post.headings)}</span></summary>'
+                f'<nav class="toc">{links}</nav></details>')
+    return f'<nav class="toc" aria-label="本文目录">{links}</nav>'
 
 
 def article_page(post: Post, posts: list[Post]) -> str:
     tags = "".join(
-        f'<a href="../tags.html#{e(tag)}">#{e(tag)}</a>' for tag in post.tags
+        f'<a class="tag" href="../categories.html#tag-{e(t)}">{e(t)}</a>' for t in post.tags
     )
-    related = related_posts(post, posts)
+    related = related_posts(post, posts, 3)
     related_html = "".join(
-        f"""<a class="related-item" href="{e(item.slug)}.html">
-  <span>{e(item.category)} · {e(item.date)}</span>
-  <strong>{e(item.title)}</strong>
-  {icon("up-right")}
+        f"""<a class="next-card" href="{e(p.slug)}.html" style="--spectrum:{spectrum_css(p.slug)}">
+  <span class="next-art" aria-hidden="true"></span>
+  <span class="next-body"><span class="next-date">{e(p.date)}</span><strong>{e(p.title)}</strong></span>
 </a>"""
-        for item in related
+        for p in related
     )
-    series_nav = ""
-    series_posts = [item for item in posts if post.series and item.series == post.series]
-    if len(series_posts) > 1:
-        series_posts.sort(key=lambda item: item.series_order)
-        index = [item.slug for item in series_posts].index(post.slug)
-        previous = series_posts[index - 1] if index > 0 else None
-        following = series_posts[index + 1] if index + 1 < len(series_posts) else None
-        prev_html = f'<a href="{e(previous.slug)}.html">← {e(previous.title)}</a>' if previous else "<span></span>"
-        next_html = f'<a href="{e(following.slug)}.html">{e(following.title)} →</a>' if following else "<span></span>"
-        series_nav = (
-            f'<nav class="series-nav"><span class="series-name">{e(post.series)} '
-            f'{index + 1}/{len(series_posts)}</span>{prev_html}{next_html}</nav>'
-        )
 
-    body = f"""
-<main id="main" class="article-layout">
-  <aside class="article-rail">
-    <a class="back-link" href="../archive.html">{icon("arrow")} 返回归档</a>
-    <div class="rail-heading"><span class="rail-label">ON THIS PAGE</span><h2>目录</h2></div>
-    {toc_html(post)}
-    <div class="article-facts">
-      <span>{post.words} 字</span><span>{post.minutes} 分钟</span>
-      <span>阅读 <b data-page-views>—</b></span>
-    </div>
-  </aside>
-  <article class="article">
-    <header class="article-header">
-      <p class="eyebrow"><span>{e(post.category)}</span><span>{e(post.date)}</span></p>
-      <h1><span class="sr-only">{e(post.title)}</span><span aria-hidden="true" data-split>{e(post.title)}</span></h1>
-      <p class="article-deck">{e(post.summary)}</p>
-      <div class="article-meta"><span>{e(post.date)}</span><span>{post.words} 字</span><span>{post.minutes} 分钟</span></div>
-    </header>
-    {toc_html(post, mobile=True)}
-    <figure class="article-cover" data-tilt><img src="../{e(post.cover)}" alt="{e(post.title)}" width="1200" height="700" decoding="async"><span class="cover-number" aria-hidden="true">{e(post.date[5:].replace("-", "."))}</span></figure>
-    {series_nav}
-    <div class="prose article-prose">{post.html}</div>
-    <div class="article-end" aria-hidden="true"><span>✦</span></div>
-    <footer class="article-footer">
-      <div class="tag-line">{tags}</div>
-      <p>© {date.today().year} {e(SITE_NAME)} · 转载请注明出处</p>
-    </footer>
-    <section class="related">
-      <div class="section-heading"><div><span class="section-kicker">KEEP READING</span><h2>接着看</h2></div></div>
-      <div class="related-grid">{related_html}</div>
-    </section>
-    {comments()}
-  </article>
-</main>"""
-    return shell(
-        post.title,
-        body,
-        prefix="../",
-        active="",
-        description=post.summary,
-        canonical=post.url,
-        og_image=post.cover,
-        page_key=post.slug,
-        body_class="is-article",
-    )
+    ordered = sorted(posts, key=lambda p: (p.date, p.slug), reverse=True)
+    idx = [p.slug for p in ordered].index(post.slug)
+    older = ordered[idx + 1] if idx + 1 < len(ordered) else None
+    newer = ordered[idx - 1] if idx > 0 else None
+    prev_link = (f'<a class="page-prev" href="{e(older.slug)}.html">'
+                 f'<span>前一件</span><strong>{e(older.title)}</strong></a>'
+                 if older else "<span></span>")
+    next_link = (f'<a class="page-next" href="{e(newer.slug)}.html">'
+                 f'<span>后一件</span><strong>{e(newer.title)}</strong></a>'
+                 if newer else "<span></span>")
+
+    body = f"""<main id="main" class="read">
+  <div class="read-glow" aria-hidden="true" style="--spectrum:{spectrum_css(post.slug)}"></div>
+  <header class="read-head">
+    <p class="read-meta">
+      <a class="read-cat" href="../categories.html">{e(post.category)}</a>
+      <time datetime="{e(post.date)}">{e(post.date)}</time>
+      <span>{post.words} 字 · {post.minutes} 分钟</span>
+    </p>
+    <h1 class="read-title">{e(post.title)}</h1>
+    <p class="read-deck">{e(post.summary)}</p>
+  </header>
+  {toc_html(post, mobile=True)}
+  <article class="prose prose-read">{post.html}</article>
+  <footer class="read-foot">
+    <div class="tag-row">{tags}</div>
+    <nav class="page-nav">{prev_link}{next_link}</nav>
+  </footer>
+  <section class="next">
+    <h2 class="next-h">接着看</h2>
+    <div class="next-grid">{related_html}</div>
+  </section>
+  {comments()}
+</main>
+<aside class="read-rail" aria-label="目录">
+  <p class="rail-title">这一页</p>
+  {toc_html(post)}
+</aside>"""
+    return shell(post.title, body, prefix="../", active="", description=post.summary,
+                 canonical=post.url, og_image="assets/avatar.jpg", body_class="is-read")
 
 
 def not_found_page() -> str:
-    body = """
-<main id="main" class="not-found">
-  <p class="eyebrow"><span>404</span><span>OFF THE MAP</span></p>
-  <h1><span class="sr-only">这页不在地图上</span><span aria-hidden="true" data-split>这页<br>不在地图上</span></h1>
-  <p>链接可能旧了，也可能是我自己写错了。回首页，或者去归档里翻翻。</p>
-  <div class="not-found-actions">
-    <a class="button button-primary" href="index.html">回首页</a>
-    <a class="text-link" href="archive.html">去看归档</a>
+    body = """<main id="main" class="lost">
+  <p class="lost-code">404</p>
+  <h1 class="lost-h">这页不在时间线上</h1>
+  <p class="lede">可能被删了，也可能我当初就写错了链接。</p>
+  <div class="lost-acts">
+    <a class="btn btn-solid" href="index.html">回首页</a>
+    <a class="btn" href="archive.html">看时间轴</a>
   </div>
 </main>"""
-    return shell("页面不存在", body, active="", canonical="404.html", description="页面不存在。")
+    return shell("页面不存在", body, description="页面不存在。")
