@@ -204,29 +204,152 @@
   });
 
 
-  /* ---------------- 标题：鼠标位置的朱红渐变 ---------------- */
 
-  (function titleShine() {
+  /* ---------------- 统一动效循环 ----------------
+     所有跟指针、滚动有关的位移都在这里，一次 rAF 处理完，
+     不再让 pointermove 直接触发布局。 */
+
+  (function motionEngine() {
     if (reduceMotion) return;
-    var titles = doc.querySelectorAll(".hh-title, .read-title.shine, .h1.shine");
-    if (!titles.length) return;
 
-    Array.prototype.forEach.call(titles, function (title) {
-      title.addEventListener(
-        "pointermove",
-        function (event) {
-          var rect = title.getBoundingClientRect();
-          title.style.setProperty("--mx", (event.clientX - rect.left).toFixed(1) + "px");
-          title.style.setProperty("--my", (event.clientY - rect.top).toFixed(1) + "px");
-        },
-        { passive: true }
-      );
+    var glow = doc.getElementById("cursor-glow");
+    var titles = Array.prototype.slice.call(
+      doc.querySelectorAll(".hh-title, .read-title.shine, .h1.shine")
+    );
+    var hero = doc.querySelector(".hero");
+    var heroName = hero ? hero.querySelector(".hero-name") : null;
+    var heroTop = hero ? hero.querySelector(".hero-top") : null;
+    var heroSub = hero ? hero.querySelector(".hero-sub") : null;
+    var heroIntro = hero ? hero.querySelector(".hero-intro") : null;
+    var heroRule = hero ? hero.querySelector(".hero-rule") : null;
+    var heroLower = hero ? hero.querySelector(".hero-lower") : null;
+    var beats = Array.prototype.slice.call(doc.querySelectorAll(".beat-dd"));
 
-      title.addEventListener("pointerleave", function () {
-        title.style.setProperty("--mx", "-600px");
-        title.style.setProperty("--my", "-600px");
-      });
+    /* 指针：目标值 vs 当前值，每帧插值 */
+    var px = -600, py = -600;        // 当前（缓动后）
+    var tx = -600, ty = -600;        // 目标
+    var hasPointer = false;
+
+    var frame = 0;
+    var needsFrame = false;
+
+    function tick() {
+      needsFrame = false;
+
+      var dx = tx - px;
+      var dy = ty - py;
+      var moving = Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4;
+
+      px += dx * 0.22;
+      py += dy * 0.22;
+
+      if (glow) {
+        glow.style.transform =
+          "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0)";
+      }
+
+      for (var i = 0; i < titles.length; i++) {
+        var el = titles[i];
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > window.innerHeight + 80) continue;
+        el.style.setProperty("--mx", (px - r.left).toFixed(1) + "px");
+        el.style.setProperty("--my", (py - r.top).toFixed(1) + "px");
+      }
+
+      if (moving) {
+        frame = window.requestAnimationFrame(tick);
+        needsFrame = true;
+      }
+    }
+
+    function kick() {
+      if (!needsFrame) {
+        needsFrame = true;
+        frame = window.requestAnimationFrame(tick);
+      }
+    }
+
+    window.addEventListener(
+      "pointermove",
+      function (event) {
+        tx = event.clientX;
+        ty = event.clientY;
+        if (!hasPointer) {
+          hasPointer = true;
+          px = tx;
+          py = ty;
+          if (glow) body.classList.add("has-cursor");
+        }
+        kick();
+      },
+      { passive: true }
+    );
+
+    doc.addEventListener("pointerleave", function () {
+      hasPointer = false;
+      if (glow) body.classList.remove("has-cursor");
+      tx = -600;
+      ty = -600;
+      kick();
     });
+
+    /* 首屏视差：同一帧里读一次 scrollY */
+    var ticking = false;
+
+    function onScroll() {
+      var y = window.scrollY || 0;
+      var h = window.innerHeight || 1;
+
+      if (heroName && y < h * 1.1) {
+        var p = Math.min(y / h, 1);
+        heroName.style.transform = "translate3d(0," + (-p * 90).toFixed(1) + "px,0)";
+        heroName.style.opacity = String(Math.max(0, 1 - p * 1.25));
+        if (heroTop) {
+          heroTop.style.transform = "translate3d(0," + (-p * 44).toFixed(1) + "px,0)";
+          heroTop.style.opacity = String(Math.max(0, 1 - p * 1.6));
+        }
+        if (heroSub) {
+          heroSub.style.transform = "translate3d(0," + (-p * 56).toFixed(1) + "px,0)";
+          heroSub.style.opacity = String(Math.max(0, 1 - p * 1.5));
+        }
+        if (heroIntro) {
+          heroIntro.style.transform = "translate3d(0," + (-p * 34).toFixed(1) + "px,0)";
+          heroIntro.style.opacity = String(Math.max(0, 1 - p * 1.4));
+        }
+        if (heroRule) {
+          heroRule.style.transform = "scaleX(" + Math.max(0, 1 - p * 0.9).toFixed(3) + ")";
+        }
+        if (heroLower) {
+          heroLower.style.transform = "translate3d(0," + (p * 26).toFixed(1) + "px,0)";
+          heroLower.style.opacity = String(Math.max(0, 1 - p * 0.9));
+        }
+      }
+
+      for (var i = 0; i < beats.length; i++) {
+        var el = beats[i];
+        var card = el.closest("[data-beat]");
+        if (!card) continue;
+        var rect = card.getBoundingClientRect();
+        if (rect.bottom < -200 || rect.top > h + 200) continue;
+        var prog = (rect.top + rect.height / 2 - h / 2) / h;
+        el.style.transform = "translate3d(0," + (prog * -34).toFixed(1) + "px,0)";
+      }
+
+      ticking = false;
+    }
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(onScroll);
+        }
+      },
+      { passive: true }
+    );
+
+    onScroll();
   })();
 
   /* ---------------- 卡片与侧栏交错入场 ---------------- */
@@ -237,8 +360,8 @@
     var targets = doc.querySelectorAll(".post-card, .widget");
     if (!targets.length) return;
 
-    targets.forEach(function (el, i) {
-      el.style.transitionDelay = Math.min(i * 45, 320) + "ms";
+    Array.prototype.forEach.call(targets, function (el, i) {
+      el.style.animationDelay = Math.min(i * 45, 320) + "ms";
     });
 
     var obs = new IntersectionObserver(
