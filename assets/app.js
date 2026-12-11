@@ -504,6 +504,66 @@
     onScroll();
   })();
 
+
+  /* ---------------- 时间轴游标 ---------------- */
+
+  (function axisCursor() {
+    var axis = doc.querySelector("[data-axis]");
+    var dot = doc.getElementById("axis-dot");
+    if (!axis || !dot) return;
+
+    var nodes = Array.prototype.slice.call(axis.querySelectorAll(".node"));
+    if (!nodes.length) return;
+
+    var current = 0;
+
+    function place(node, instant) {
+      if (!node) return;
+      var target = node.querySelector(".node-dot");
+      if (!target) return;
+
+      var ar = axis.getBoundingClientRect();
+      var tr = target.getBoundingClientRect();
+      var x = tr.left - ar.left + tr.width / 2;
+      var y = tr.top - ar.top + tr.height / 2;
+
+      if (instant) {
+        dot.style.transition = "none";
+        dot.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+        // 强制回流一次，让下面的过渡重新生效
+        void dot.offsetWidth;
+        dot.style.transition = "";
+      } else {
+        dot.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+      }
+    }
+
+    // 初始落在第一条上
+    place(nodes[0], true);
+    dot.classList.add("is-live");
+
+    nodes.forEach(function (node, i) {
+      node.addEventListener("pointerenter", function () {
+        if (i === current) return;
+        current = i;
+        place(node, false);
+      });
+    });
+
+    axis.addEventListener("pointerleave", function () {
+      current = 0;
+      place(nodes[0], false);
+    });
+
+    var rt;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(rt);
+      rt = window.setTimeout(function () {
+        place(nodes[current] || nodes[0], true);
+      }, 160);
+    });
+  })();
+
   /* ---------------- 卡片与侧栏交错入场 ---------------- */
 
   (function staggerReveal() {

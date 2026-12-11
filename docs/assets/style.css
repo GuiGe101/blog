@@ -1315,11 +1315,48 @@ html.motion [data-beat].is-in .beat-body {
     transform 0.4s var(--ease);
 }
 
+/* 节点自己的圆点永远是空心的，实心的那个是滑动的游标 */
 .node:hover .node-dot {
-  background: var(--accent);
+  background: transparent;
   border-color: var(--accent);
-  transform: scale(1.45);
 }
+
+.node:hover .node-date {
+  color: var(--accent-bright);
+}
+
+.node-date {
+  transition: color 0.3s var(--ease);
+}
+
+.axis {
+  position: relative;
+}
+
+/* 游标：整个时间轴上只有一个红球，沿轨道滑动 */
+.axis-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent),
+    0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  /* 弹性曲线：末尾轻微过冲，像球滑到位再停住 */
+  transition:
+    transform 0.62s cubic-bezier(0.22, 1.42, 0.36, 1),
+    opacity 0.35s var(--ease);
+  will-change: transform;
+}
+
+.axis-dot.is-live { opacity: 1; }
 
 .node-date {
   font-family: var(--serif);
