@@ -41,6 +41,14 @@ def asset_version(name: str) -> str:
 
 # 每篇文章一个稳定的"光谱"，按标题哈希取色相。
 # 色相限制在暖色区间（朱红→橙→赭），保证全站是一个调子，不会冒蓝绿。
+def split_chars(text: str) -> str:
+    """把站名拆成单字 span，好让 CSS 逐字浮现。"""
+    out = []
+    for i, ch in enumerate(text):
+        out.append(f'<span class="ch" style="--i:{i}">{e(ch)}</span>')
+    return "".join(out)
+
+
 def spectrum(seed: str) -> tuple[str, str, str]:
     digest = hashlib.sha1(seed.encode("utf-8")).hexdigest()
     hue = 2 + int(digest[:4], 16) % 20
@@ -165,13 +173,14 @@ def shell(
 <script>
 document.documentElement.classList.add('js');
 try {{
-  var t = localStorage.getItem('theme');
+  var t = localStorage.getItem('theme') || 'light';
   if (t === 'light') document.documentElement.classList.add('light');
 }} catch (err) {{}}
 </script>
 </head>
 <body class="{body_class}" data-count-ns="{COUNT_NS}">
 <a class="skip" href="#main">跳到正文</a>
+<div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
 <div class="rail-progress" id="progress" aria-hidden="true"></div>
 {banner(prefix, active, overlay=overlay_bar)}
 {body}
@@ -223,19 +232,24 @@ def hero_block(posts: list[Post], stats: SiteStats) -> str:
   <canvas class="hero-canvas" id="ink" aria-hidden="true"></canvas>
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-in">
-    <p class="hero-kicker" data-enter>PERSONAL LOG · {START_DATE.replace("-", ".")}</p>
+    <div class="hero-top" data-enter>
+      <img class="hero-face" src="assets/avatar.jpg" alt="" width="56" height="56">
+      <p class="hero-kicker">PERSONAL LOG · SINCE {START_DATE.replace("-", ".")}</p>
+    </div>
     <h1 class="hero-title" data-enter>
-      <span class="hero-name">{e(SITE_TITLE)}</span>
+      <span class="hero-name">{split_chars(SITE_TITLE)}</span>
       <span class="hero-rule" aria-hidden="true"></span>
     </h1>
     <p class="hero-sub" data-enter>
       <span class="typed" data-typed="{e(SITE_SUB)}"></span><span class="caret" aria-hidden="true"></span>
     </p>
+    <p class="hero-intro" data-enter>{e(SITE_BIO)}</p>
     <div class="hero-lower" data-enter>
       <dl class="hero-stats">
         <div><dt>记录</dt><dd data-count="{stats.posts}">{stats.posts}</dd></div>
         <div><dt>天</dt><dd id="days" data-start="{START_DATE}">—</dd></div>
         <div><dt>分类</dt><dd data-count="{stats.categories}">{stats.categories}</dd></div>
+        <div><dt>字</dt><dd data-count="{stats.words}">{stats.words}</dd></div>
       </dl>
       {latest_line}
     </div>
@@ -243,11 +257,20 @@ def hero_block(posts: list[Post], stats: SiteStats) -> str:
 </section>"""
 
 
-def stream_item(post: Post, index: int) -> str:
+def stream_item(post: Post, index: int, total: int = 0) -> str:
     mm = post.date[5:7] if len(post.date) >= 7 else ""
     dd = post.date[8:10] if len(post.date) >= 10 else ""
     year = post.date[:4]
     tags = "".join(f"<span>{e(t)}</span>" for t in post.tags[:2])
+    counter = ""
+    if total:
+        counter = (
+            f'<div class="beat-index" aria-hidden="true">'
+            f'<span class="bi-now">{index + 1:02d}</span>'
+            f'<span class="bi-line"></span>'
+            f'<span class="bi-all">{total:02d}</span>'
+            f"</div>"
+        )
     return f"""<article class="beat" data-beat data-index="{index}">
   <div class="beat-grid">
     <div class="beat-date" aria-hidden="true">
@@ -261,6 +284,7 @@ def stream_item(post: Post, index: int) -> str:
       <p class="beat-sum">{e(post.summary)}</p>
       <span class="beat-more" aria-hidden="true">读这一篇{icon("arrow-right")}</span>
     </div>
+    {counter}
   </div>
 </article>"""
 
@@ -273,7 +297,7 @@ def home_page(posts: list[Post], stats: SiteStats) -> str:
             '<p class="lede">把第一篇 Markdown 放进 posts/ 就会出现在这里。</p></main>',
             active="home",
         )
-    beats = "".join(stream_item(p, i) for i, p in enumerate(posts))
+    beats = "".join(stream_item(p, i, len(posts)) for i, p in enumerate(posts))
     body = f"""{hero_block(posts, stats)}
 <main id="main" class="stream" data-stream>
   <div class="stream-head">

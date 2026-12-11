@@ -19,17 +19,18 @@
 <link rel="icon" href="../assets/avatar.jpg" type="image/jpeg">
 <link rel="preload" href="../assets/fonts/noto-serif-sc-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<link rel="stylesheet" href="../assets/style.css?v=d6435bad">
+<link rel="stylesheet" href="../assets/style.css?v=1852d1fa">
 <script>
 document.documentElement.classList.add('js');
 try {
-  var t = localStorage.getItem('theme');
+  var t = localStorage.getItem('theme') || 'light';
   if (t === 'light') document.documentElement.classList.add('light');
 } catch (err) {}
 </script>
 </head>
 <body class="is-read" data-count-ns="zixuann.top">
 <a class="skip" href="#main">跳到正文</a>
+<div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
 <div class="rail-progress" id="progress" aria-hidden="true"></div>
 <header class="bar" id="bar">
   <div class="bar-in">
@@ -141,6 +142,6 @@ try {
     <div class="search-hits" id="search-results" role="listbox" aria-label="结果"></div>
   </section>
 </div>
-<script src="../assets/app.js?v=f1e89745" defer></script>
+<script src="../assets/app.js?v=b947757d" defer></script>
 </body>
 </html>

@@ -19,17 +19,18 @@
 <link rel="icon" href="assets/avatar.jpg" type="image/jpeg">
 <link rel="preload" href="assets/fonts/noto-serif-sc-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/style.css?v=d6435bad">
+<link rel="stylesheet" href="assets/style.css?v=1852d1fa">
 <script>
 document.documentElement.classList.add('js');
 try {
-  var t = localStorage.getItem('theme');
+  var t = localStorage.getItem('theme') || 'light';
   if (t === 'light') document.documentElement.classList.add('light');
 } catch (err) {}
 </script>
 </head>
 <body class="" data-count-ns="zixuann.top">
 <a class="skip" href="#main">跳到正文</a>
+<div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
 <div class="rail-progress" id="progress" aria-hidden="true"></div>
 <header class="bar bar-overlay" id="bar">
   <div class="bar-in">
@@ -56,19 +57,24 @@ try {
   <canvas class="hero-canvas" id="ink" aria-hidden="true"></canvas>
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-in">
-    <p class="hero-kicker" data-enter>PERSONAL LOG · 2026.10.06</p>
+    <div class="hero-top" data-enter>
+      <img class="hero-face" src="assets/avatar.jpg" alt="" width="56" height="56">
+      <p class="hero-kicker">PERSONAL LOG · SINCE 2026.10.06</p>
+    </div>
     <h1 class="hero-title" data-enter>
-      <span class="hero-name">归舸的大窝</span>
+      <span class="hero-name"><span class="ch" style="--i:0">归</span><span class="ch" style="--i:1">舸</span><span class="ch" style="--i:2">的</span><span class="ch" style="--i:3">大</span><span class="ch" style="--i:4">窝</span></span>
       <span class="hero-rule" aria-hidden="true"></span>
     </h1>
     <p class="hero-sub" data-enter>
       <span class="typed" data-typed="打瓦、想东想西——慢慢记下来"></span><span class="caret" aria-hidden="true"></span>
     </p>
+    <p class="hero-intro" data-enter>16 岁，打无畏契约、偶尔想东想西。这里慢慢同步生活、技术和灵感。</p>
     <div class="hero-lower" data-enter>
       <dl class="hero-stats">
         <div><dt>记录</dt><dd data-count="6">6</dd></div>
         <div><dt>天</dt><dd id="days" data-start="2026-10-06">—</dd></div>
         <div><dt>分类</dt><dd data-count="2">2</dd></div>
+        <div><dt>字</dt><dd data-count="13977">13977</dd></div>
       </dl>
       <a class="hero-cta" href="posts/2026-11-05-small-fragments.html"><span>最近一件</span><strong>今天拿了个五杀，但段位还是青铜</strong><svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
     </div>
@@ -92,6 +98,7 @@ try {
       <p class="beat-sum">今天拿了个五杀，段位却还是卡在青铜。除此之外，还在等小狐狸上线，也有一个女孩子愿意陪我打游戏。</p>
       <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </div>
+    <div class="beat-index" aria-hidden="true"><span class="bi-now">01</span><span class="bi-line"></span><span class="bi-all">06</span></div>
   </div>
 </article><article class="beat" data-beat data-index="1">
   <div class="beat-grid">
@@ -106,6 +113,7 @@ try {
       <p class="beat-sum">不重复以前写过的搭站过程。只记 10 月 12 日之后到今天的新事：站名、头像、简介文案、阅读时长、运行天数实时化，以及一次本地仓库丢失后的覆盖发布。写得很细，当存档用。</p>
       <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </div>
+    <div class="beat-index" aria-hidden="true"><span class="bi-now">02</span><span class="bi-line"></span><span class="bi-all">06</span></div>
   </div>
 </article><article class="beat" data-beat data-index="2">
   <div class="beat-grid">
@@ -120,6 +128,7 @@ try {
       <p class="beat-sum">电脑上的 Folia 0.7.18 有队列拼贴，手机上还是旧壳。今天干脆直接拿官方源码重打 Android 包，把独立网易、触控播放条、全屏白条这些都拧了一遍。署名：舸。</p>
       <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </div>
+    <div class="beat-index" aria-hidden="true"><span class="bi-now">03</span><span class="bi-line"></span><span class="bi-all">06</span></div>
   </div>
 </article><article class="beat" data-beat data-index="3">
   <div class="beat-grid">
@@ -134,6 +143,7 @@ try {
       <p class="beat-sum">从 init 到改副标题、删友链、调阅读时长，再到评论系统和部署。今天一整天都在折腾这个站，记一笔。</p>
       <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </div>
+    <div class="beat-index" aria-hidden="true"><span class="bi-now">04</span><span class="bi-line"></span><span class="bi-all">06</span></div>
   </div>
 </article><article class="beat" data-beat data-index="4">
   <div class="beat-grid">
@@ -148,6 +158,7 @@ try {
       <p class="beat-sum">域名证书打印出来了。zixuann.top，从 2026 年 6 月 5 日起，到 2027 年 6 月 5 日。</p>
       <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </div>
+    <div class="beat-index" aria-hidden="true"><span class="bi-now">05</span><span class="bi-line"></span><span class="bi-all">06</span></div>
   </div>
 </article><article class="beat" data-beat data-index="5">
   <div class="beat-grid">
@@ -162,6 +173,7 @@ try {
       <p class="beat-sum">想开这个站挺久了。以前写的东西散在各处，干脆认真记一下——这里慢慢同步技术、生活，和一些还没想完的想法。</p>
       <span class="beat-more" aria-hidden="true">读这一篇<svg class="i" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
     </div>
+    <div class="beat-index" aria-hidden="true"><span class="bi-now">06</span><span class="bi-line"></span><span class="bi-all">06</span></div>
   </div>
 </article>
   <div class="stream-end">
@@ -196,6 +208,6 @@ try {
     <div class="search-hits" id="search-results" role="listbox" aria-label="结果"></div>
   </section>
 </div>
-<script src="assets/app.js?v=f1e89745" defer></script>
+<script src="assets/app.js?v=b947757d" defer></script>
 </body>
 </html>
