@@ -831,9 +831,11 @@
   var THEME_KEY = "theme";
 
   function applyTheme(mode) {
-    root.classList.toggle("light", mode === "light");
+    var dark = mode === "dark";
+    root.classList.toggle("dark", dark);
+    root.classList.toggle("light", !dark);
     var meta = doc.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", mode === "light" ? "#f7f4ee" : "#08090a");
+    if (meta) meta.setAttribute("content", dark ? "#08090a" : "#f6f2ea");
   }
 
   var themeBtn = doc.getElementById("theme-toggle");
@@ -848,19 +850,41 @@
         } catch (err) {}
       };
 
+      var rect = themeBtn.getBoundingClientRect();
+      var sx = window.scrollX || 0;
+      var sy = window.scrollY || 0;
+      var cx = rect.left + rect.width / 2 + sx;
+      var cy = rect.top + rect.height / 2 + sy;
+
       if (reduceMotion) {
         commit();
         return;
       }
 
-      /* 先压暗，在最暗的一刻换色，再亮回来 */
-      root.classList.add("theme-swap");
+      /* 锁住旧底色：圆外面一直露着它 */
+      var oldBg = getComputedStyle(body).backgroundColor;
+      root.style.background = oldBg;
+
+      root.style.setProperty("--wave-x", Math.round(cx) + "px");
+      root.style.setProperty("--wave-y", Math.round(cy) + "px");
+      root.style.setProperty("--wave-r", "0px");
+
+      /* 关键顺序：先裁剪成 0，再换色。否则中间会露出完整的新页面 */
+      root.classList.add("theme-wave");
+      void root.offsetWidth; /* 强制先应用裁剪 */
+
+      commit();
+
+      /* 上一步已强制回流，circle(0) 已生效；此时改半径会自然起过渡 */
+      root.style.setProperty("--wave-glow", "1");
+      root.style.setProperty("--wave-r", "230vmax");
+
       window.setTimeout(function () {
-        commit();
-        window.setTimeout(function () {
-          root.classList.remove("theme-swap");
-        }, 240);
-      }, 150);
+        root.classList.remove("theme-wave");
+        root.style.background = "";
+        root.style.removeProperty("--wave-r");
+        root.style.removeProperty("--wave-glow");
+      }, 780);
     });
   }
 
