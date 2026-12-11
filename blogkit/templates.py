@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import re
 from datetime import date
 
 from .config import (
@@ -21,6 +22,14 @@ from .config import (
 from .content import Post, SiteStats, by_category, by_tag, by_year, related_posts
 
 e = html.escape
+
+# 中文断行：在标点后给浏览器一个优先断点，避免把「改名」「段位」这类双字词劈开
+_BREAK_AFTER = re.compile(r"([：、，。！？；·—])")
+
+
+def tt(title: str) -> str:
+    """转义 + 在标点后插入 <wbr>，浏览器会优先在那里断行。"""
+    return _BREAK_AFTER.sub(r"\1<wbr>", e(title))
 
 
 def asset_version(name: str) -> str:
@@ -51,6 +60,7 @@ def spectrum_css(seed: str) -> str:
 _ICON = {
     "search": '<circle cx="11" cy="11" r="6.4"/><path d="m15.8 15.8 3.9 3.9"/>',
     "close": '<path d="m6.8 6.8 10.4 10.4M17.2 6.8 6.8 17.2"/>',
+    "menu": '<path d="M4 8h16M4 16h16"/>',
     "sun": (
         '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2'
         'M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>'
@@ -72,17 +82,21 @@ def icon(name: str) -> str:
     )
 
 
-def nav_html(prefix: str, active: str) -> str:
+def nav_html(prefix: str, active: str, cls: str = "") -> str:
     parts = []
     for label, href, key in NAV:
-        cls = ' class="is-on"' if key == active else ""
+        on = ' is-on' if key == active else ""
         cur = ' aria-current="page"' if key == active else ""
-        parts.append(f'<a href="{prefix}{href}"{cls}{cur}>{label}</a>')
+        parts.append(f'<a class="{cls}{on}" href="{prefix}{href}"{cur}>{label}</a>')
     return "".join(parts)
 
 
 def banner(prefix: str, active: str, *, overlay: bool = False) -> str:
     cls = "bar bar-overlay" if overlay else "bar"
+    drawer_links = "".join(
+        f'<a href="{prefix}{href}"{" class=is-on aria-current=page" if key == active else ""}>{label}</a>'
+        for label, href, key in NAV
+    )
     return f"""<header class="{cls}" id="bar">
   <div class="bar-in">
     <a class="brand" href="{prefix}index.html">{e(SITE_NAME)}<span>的大窝</span></a>
@@ -92,9 +106,18 @@ def banner(prefix: str, active: str, *, overlay: bool = False) -> str:
       <button class="tool" id="theme-toggle" type="button" aria-label="切换明暗">
         <span class="t-sun">{icon("sun")}</span><span class="t-moon">{icon("moon")}</span>
       </button>
+      <button class="tool burger" id="menu-open" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="drawer">{icon("menu")}</button>
     </div>
   </div>
-</header>"""
+</header>
+<div class="drawer" id="drawer" hidden>
+  <button class="drawer-close" id="menu-close" type="button" aria-label="关闭菜单">{icon("close")}</button>
+  <nav aria-label="全站导航">{drawer_links}</nav>
+  <div class="drawer-foot">
+    <a href="{prefix}feed.xml">RSS</a>
+    <a href="{prefix}index.html">回到首页</a>
+  </div>
+</div>"""
 
 
 def shell(
@@ -196,9 +219,15 @@ def hero_block(posts: list[Post], stats: SiteStats) -> str:
         if latest
         else ""
     )
-    orbit = f'<div class="hero-orbit" aria-hidden="true" style="--spectrum:{spectrum_css(latest.slug) if latest else "none"}">' \
-            f'<span class="orbit-ring"></span><span class="orbit-ring orbit-ring-2"></span>' \
-            f'<span class="orbit-core"></span></div>'
+    orbit = (
+        '<div class="hero-orbit" aria-hidden="true">'
+        '<span class="orbit-skin"></span>'
+        '<span class="orbit-ring orbit-r1"></span>'
+        '<span class="orbit-ring orbit-r2"></span>'
+        '<span class="orbit-ring orbit-r3"></span>'
+        '<span class="orbit-core"></span>'
+        "</div>"
+    )
     return f"""<section class="hero" id="top">
   <canvas class="hero-canvas" id="ink" aria-hidden="true"></canvas>
   <div class="hero-glow" aria-hidden="true"></div>
@@ -222,7 +251,6 @@ def hero_block(posts: list[Post], stats: SiteStats) -> str:
       <div><dt>分类</dt><dd data-count="{stats.categories}">{stats.categories}</dd></div>
     </dl>
     {latest_line}
-    <a class="hero-scroll" href="#stream" aria-label="往下翻">{icon("arrow-down")}</a>
   </div>
 </section>"""
 
@@ -241,11 +269,12 @@ def stream_item(post: Post, index: int) -> str:
     </div>
     <div class="beat-body">
       <p class="beat-tags">{tags}<span>{e(post.category)}</span><span>{post.minutes} 分钟</span></p>
-      <h2><a href="posts/{e(post.slug)}.html">{e(post.title)}</a></h2>
+      <h2><a href="posts/{e(post.slug)}.html">{tt(post.title)}</a></h2>
       <p class="beat-sum">{e(post.summary)}</p>
       <span class="beat-more" aria-hidden="true">{icon("arrow-right")}</span>
     </div>
     <div class="beat-art" aria-hidden="true" style="--spectrum:{spectrum_css(post.slug)}">
+      <span class="beat-art-skin"></span>
       <span class="beat-art-ring"></span>
       <span class="beat-art-core"></span>
     </div>
@@ -286,7 +315,7 @@ def archive_page(posts: list[Post], stats: SiteStats) -> str:
             f"""<li class="node">
   <span class="node-dot" aria-hidden="true"></span>
   <span class="node-date">{e(p.date[5:])}</span>
-  <a class="node-link" href="posts/{e(p.slug)}.html">{e(p.title)}</a>
+  <a class="node-link" href="posts/{e(p.slug)}.html">{tt(p.title)}</a>
   <span class="node-cat">{e(p.category)}</span>
 </li>"""
             for p in items
@@ -442,31 +471,33 @@ def article_page(post: Post, posts: list[Post]) -> str:
 
     body = f"""<main id="main" class="read">
   <div class="read-glow" aria-hidden="true" style="--spectrum:{spectrum_css(post.slug)}"></div>
-  <header class="read-head">
-    <p class="read-meta">
-      <a class="read-cat" href="../categories.html">{e(post.category)}</a>
-      <time datetime="{e(post.date)}">{e(post.date)}</time>
-      <span>{post.words} 字 · {post.minutes} 分钟</span>
-    </p>
-    <h1 class="read-title">{e(post.title)}</h1>
-    <p class="read-deck">{e(post.summary)}</p>
-  </header>
-  {toc_html(post, mobile=True)}
-  <article class="prose prose-read">{post.html}</article>
-  <footer class="read-foot">
-    <div class="tag-row">{tags}</div>
-    <nav class="page-nav">{prev_link}{next_link}</nav>
-  </footer>
-  <section class="next">
-    <h2 class="next-h">接着看</h2>
-    <div class="next-grid">{related_html}</div>
-  </section>
-  {comments()}
-</main>
-<aside class="read-rail" aria-label="目录">
-  <p class="rail-title">这一页</p>
-  {toc_html(post)}
-</aside>"""
+  <div class="read-main">
+    <header class="read-head">
+      <p class="read-meta">
+        <a class="read-cat" href="../categories.html">{e(post.category)}</a>
+        <time datetime="{e(post.date)}">{e(post.date)}</time>
+        <span>{post.words} 字 · {post.minutes} 分钟</span>
+      </p>
+      <h1 class="read-title">{tt(post.title)}</h1>
+      <p class="read-deck">{e(post.summary)}</p>
+    </header>
+    {toc_html(post, mobile=True)}
+    <article class="prose prose-read">{post.html}</article>
+    <footer class="read-foot">
+      <div class="tag-row">{tags}</div>
+      <nav class="page-nav">{prev_link}{next_link}</nav>
+    </footer>
+    <section class="next">
+      <h2 class="next-h">接着看</h2>
+      <div class="next-grid">{related_html}</div>
+    </section>
+    {comments()}
+  </div>
+  <aside class="read-rail" aria-label="目录">
+    <p class="rail-title">这一页</p>
+    {toc_html(post)}
+  </aside>
+</main>"""
     return shell(post.title, body, prefix="../", active="", description=post.summary,
                  canonical=post.url, og_image="assets/avatar.jpg", body_class="is-read")
 
