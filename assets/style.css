@@ -2206,14 +2206,13 @@ html.motion [data-axis] .node.is-in {
 
 /* ---------- 主题切换的水波 ---------- */
 
-/* body 被裁成一个圆，从按钮位置铺开；html 锁着旧底色，圆外一直是它 */
 html.theme-wave body {
   clip-path: circle(var(--wave-r, 0px) at var(--wave-x, 50%) var(--wave-y, 50%));
   transition: clip-path 0.86s cubic-bezier(0.36, 0, 0.16, 1);
   will-change: clip-path;
 }
 
-/* 圆边上的一道朱红光，让"水"有厚度 */
+/* 圆边上那道朱红光 */
 html.theme-wave body::before {
   content: "";
   position: fixed;
@@ -2222,11 +2221,16 @@ html.theme-wave body::before {
   pointer-events: none;
   background: radial-gradient(
     circle var(--wave-r, 0px) at var(--wave-x, 50%) var(--wave-y, 50%),
-    transparent calc(100% - var(--wave-edge, 0px)),
-    color-mix(in srgb, var(--accent) 26%, transparent) 100%
+    transparent calc(100% - 2px),
+    color-mix(in srgb, var(--accent) 30%, transparent) 100%
   );
   opacity: var(--wave-glow, 0);
-  transition: opacity 0.3s var(--ease);
+  transition: opacity 0.35s var(--ease);
+}
+
+/* 圆外面也有纸纹，颜色对得上 */
+html.theme-wave {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.045'/></svg>");
 }
 
 @media (prefers-reduced-motion: reduce) {
