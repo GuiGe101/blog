@@ -453,13 +453,14 @@ def archive_page(posts: list[Post], stats: SiteStats) -> str:
             f'<section class="year"><h2 class="year-label">{e(year)}</h2>'
             f'<ol class="nodes">{rows}</ol></section>'
         )
+    axis_body = ''.join(blocks)
     body = f"""<main id="main" class="page axis-page">
   <header class="page-head">
     <p class="kicker">TIMELINE</p>
     <h1 class="h1">时间轴</h1>
     <p class="lede">{stats.posts} 件事，从 {START_DATE} 到现在。</p>
   </header>
-  <div class="axis" data-axis>{''.join(blocks)}</div>
+  <div class="axis" data-axis><span class="axis-dot" id="axis-dot" aria-hidden="true"></span>{axis_body}</div>
 </main>"""
     return shell("时间轴", body, active="archive", canonical="archive.html",
                  description="归舸的大窝全部记录，按时间排列。")
