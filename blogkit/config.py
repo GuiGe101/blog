@@ -15,7 +15,13 @@ SITE_SUB = "打瓦、想东想西——慢慢记下来"
 SITE_DESC = "记录生活、技术、灵感与没写完的想法。"
 SITE_BIO = "16 岁，打无畏契约、偶尔想东想西。这里慢慢同步生活、技术和灵感。"
 SITE_URL = "https://zixuann.top"
-START_DATE = "2026-10-06"
+START_DATE = "2026-10-06"  # 兜底；实际起算日取最早一篇文章
+
+def earliest_date(posts) -> str:
+    """最早那篇的日期；没有文章就用兜底值。"""
+    if not posts:
+        return START_DATE
+    return min(p.date for p in posts)
 AUTHOR = "GuiGe101"
 COUNT_NS = "zixuann.top"
 COUNT_API = "https://abacus.jasoncameron.dev"

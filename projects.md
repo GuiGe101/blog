@@ -6,7 +6,7 @@ title: 项目与作品
 
 ## 归舸的大窝
 
-这个站本身。静态生成 + GitHub Pages + Waline。
+这个站本身。自己写的静态生成器，生成到 `docs/`，GitHub Pages 托管。
 
 - 线上：<https://zixuann.top>
 - 源码：[GuiGe101/blog](https://github.com/GuiGe101/blog)
@@ -15,6 +15,7 @@ title: 项目与作品
 
 - Android / Capacitor 打包过 web 应用
 - Electron 桌面小工具
+- Folia 服务端在本机跑起来过（卡在不知道怎么观察它）
 - 无畏契约壁纸收集（官方媒体库）
 
 ## 状态

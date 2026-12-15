@@ -6,6 +6,7 @@ import re
 from datetime import date
 
 from .config import (
+    earliest_date,
     ASSETS_DIR,
     AUTHOR,
     COUNT_NS,
@@ -244,7 +245,7 @@ def hero_block(posts: list[Post], stats: SiteStats) -> str:
   <div class="hero-in">
     <div class="hero-top" data-enter>
       <img class="hero-face" src="assets/avatar.jpg" alt="" width="56" height="56">
-      <p class="hero-kicker">PERSONAL LOG · SINCE {START_DATE.replace("-", ".")}</p>
+      <p class="hero-kicker">PERSONAL LOG · SINCE {origin.replace("-", ".")}</p>
     </div>
     <h1 class="hero-title" data-enter>
       <span class="hero-name">{split_chars(SITE_TITLE)}</span>
@@ -257,7 +258,7 @@ def hero_block(posts: list[Post], stats: SiteStats) -> str:
     <div class="hero-lower" data-enter>
       <dl class="hero-stats">
         <div><dt>记录</dt><dd data-count="{stats.posts}">{stats.posts}</dd></div>
-        <div><dt>天</dt><dd id="days" data-start="{START_DATE}">—</dd></div>
+        <div><dt>天</dt><dd id="days" data-start="{origin}">—</dd></div>
         <div><dt>分类</dt><dd data-count="{stats.categories}">{stats.categories}</dd></div>
         <div><dt>字</dt><dd data-count="{stats.words}">{stats.words}</dd></div>
       </dl>
@@ -345,12 +346,13 @@ def about_card(stats: SiteStats, prefix: str = "") -> str:
 </section>"""
 
 
-def stats_widget(stats: SiteStats, prefix: str = "") -> str:
+def stats_widget(stats: SiteStats, origin: str = "", prefix: str = "") -> str:
+    origin = origin or START_DATE
     return f"""<section class="widget">
   <h3 class="wg-h">这一站</h3>
   <dl class="wg-stats">
     <div><dt>文章</dt><dd data-count="{stats.posts}">{stats.posts}</dd></div>
-    <div><dt>天</dt><dd id="run-days" data-start="{START_DATE}">—</dd></div>
+    <div><dt>天</dt><dd id="run-days" data-start="{origin}">—</dd></div>
     <div><dt>字</dt><dd data-count="{stats.words}">{stats.words}</dd></div>
     <div><dt>标签</dt><dd data-count="{stats.tags}">{stats.tags}</dd></div>
   </dl>
@@ -415,13 +417,17 @@ def home_page(posts: list[Post], stats: SiteStats) -> str:
             active="home",
         )
 
-    cards = "".join(post_card(p, i) for i, p in enumerate(posts))
+    # 首页只放最近 10 篇；全部在时间轴和归档里
+    shown = posts[:10]
+    cards = "".join(post_card(p, i) for i, p in enumerate(shown))
+    more_count = max(0, len(posts) - len(shown))
+    origin = earliest_date(posts)
     body = f"""<div class="home">
   <main id="main" class="home-main">
     <header class="home-head">
       <div class="hh-top" data-enter>
         <img class="hh-face" src="assets/avatar.jpg" alt="" width="48" height="48">
-        <p class="hh-kicker">PERSONAL LOG · SINCE {START_DATE.replace("-", ".")}</p>
+        <p class="hh-kicker">PERSONAL LOG · SINCE {origin.replace("-", ".")}</p>
       </div>
       <h1 class="hh-title" data-enter><span>{e(SITE_TITLE)}</span></h1>
       <p class="hh-sub" data-enter>{e(SITE_SUB)}</p>
@@ -431,12 +437,14 @@ def home_page(posts: list[Post], stats: SiteStats) -> str:
       {cards}
     </div>
 
-    <a class="home-more" href="archive.html">看时间轴 {icon("arrow-right")}</a>
+    <a class="home-more" href="archive.html">
+      {f"还有 {more_count} 篇，看全部" if more_count else "看时间轴"} {icon("arrow-right")}
+    </a>
   </main>
 
   <aside class="home-side" aria-label="站点信息">
     {about_card(stats)}
-    {stats_widget(stats)}
+{stats_widget(stats, origin)}
     {heat_widget(posts)}
     {tag_widget(posts)}
     {latest_widget(posts)}
@@ -468,7 +476,7 @@ def archive_page(posts: list[Post], stats: SiteStats) -> str:
   <header class="page-head">
     <p class="kicker">TIMELINE</p>
     <h1 class="h1">时间轴</h1>
-    <p class="lede">{stats.posts} 件事，从 {START_DATE} 到现在。</p>
+    <p class="lede">{stats.posts} 件事，从 {earliest_date(posts)} 到现在。</p>
   </header>
   <div class="axis" data-axis><span class="axis-dot" id="axis-dot" aria-hidden="true"></span>{axis_body}</div>
 </main>"""
