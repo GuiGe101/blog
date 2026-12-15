@@ -447,7 +447,6 @@ def home_page(posts: list[Post], stats: SiteStats) -> str:
 {stats_widget(stats, origin)}
     {heat_widget(posts)}
     {tag_widget(posts)}
-    {latest_widget(posts)}
   </aside>
 </div>"""
     return shell(SITE_TITLE, body, active="home", description=SITE_DESC, canonical="",
