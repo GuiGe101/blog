@@ -489,11 +489,20 @@ def archive_page(posts: list[Post], stats: SiteStats) -> str:
 def categories_page(posts: list[Post]) -> str:
     cats = by_category(posts)
     tags = by_tag(posts)
+    def cat_span(items) -> str:
+        if not items:
+            return ""
+        lo = min(p.date for p in items)[:7].replace("-", ".")
+        hi = max(p.date for p in items)[:7].replace("-", ".")
+        return lo if lo == hi else f"{lo} — {hi}"
+
     cat_html = "".join(
-        f"""<section class="cat"><h2 class="cat-name">{e(name)}<sup>{len(items)}</sup></h2>
+        f"""<section class="cat"><h2 class="cat-name">{e(name)}<sup>{len(items)}</sup>"""
+        f"""<span class="cat-span">{cat_span(items)}</span></h2>
 <ol class="cat-list">{''.join(
     f'<li><a href="posts/{e(p.slug)}.html">'
-    f'<span class="cat-date">{e(p.date[5:])}</span>{e(p.title)}</a></li>'
+    f'<span class="cat-date">{e(p.date[5:])}</span>'
+    f'<span class="cat-title">{e(p.title)}</span></a></li>'
     for p in items)}</ol></section>"""
         for name, items in cats.items()
     )
@@ -505,7 +514,8 @@ def categories_page(posts: list[Post]) -> str:
         f"""<section class="cat" id="tag-{e(name)}"><h2 class="cat-name">{e(name)}<sup>{len(items)}</sup></h2>
 <ol class="cat-list">{''.join(
     f'<li><a href="posts/{e(p.slug)}.html">'
-    f'<span class="cat-date">{e(p.date[5:])}</span>{e(p.title)}</a></li>'
+    f'<span class="cat-date">{e(p.date[5:])}</span>'
+    f'<span class="cat-title">{e(p.title)}</span></a></li>'
     for p in items)}</ol></section>"""
         for name, items in tags.items()
     )
@@ -596,6 +606,15 @@ def toc_html(post: Post, mobile: bool = False) -> str:
 
 
 def article_page(post: Post, posts: list[Post]) -> str:
+    if post.headings:
+        rail = (
+            '<aside class="read-rail" aria-label="目录">'
+            '<p class="rail-title">这一页</p>'
+            + toc_html(post)
+            + "</aside>"
+        )
+    else:
+        rail = ""
     tags = "".join(
         f'<a class="tag" href="../categories.html#tag-{e(t)}">{e(t)}</a>' for t in post.tags
     )
@@ -642,13 +661,11 @@ def article_page(post: Post, posts: list[Post]) -> str:
     </section>
     {comments()}
   </div>
-  <aside class="read-rail" aria-label="目录">
-    <p class="rail-title">这一页</p>
-    {toc_html(post)}
-  </aside>
+  {rail}
 </main>"""
+    body_class = "is-read" if post.headings else "is-read no-rail"
     return shell(post.title, body, prefix="../", active="", description=post.summary,
-                 canonical=post.url, og_image="assets/avatar.jpg", body_class="is-read")
+                 canonical=post.url, og_image="assets/avatar.jpg", body_class=body_class)
 
 
 def not_found_page() -> str:

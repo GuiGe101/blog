@@ -1,7 +1,7 @@
 ---
 title: 把电脑版 Folia 拧到手机上：一天的移植记录
 date: 2026-10-12
-minutes: 12
+minutes: 3
 summary: 电脑上的 Folia 0.7.18 有队列拼贴，手机上还是旧壳。今天干脆直接拿官方源码重打 Android 包，把独立网易、触控播放条、全屏白条这些都拧了一遍。署名：舸。
 tags: 技术, Folia, Android, 劳动小结
 category: 技术

@@ -1,7 +1,7 @@
 ---
 title: 这个窝，有证了
 date: 2026-10-07
-minutes: 3
+minutes: 1
 summary: 域名证书打印出来了。zixuann.top，从 2026 年 6 月 5 日起，到 2027 年 6 月 5 日。
 tags: 随笔, 域名
 category: 思考

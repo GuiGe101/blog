@@ -740,7 +740,7 @@ html.motion .widget.is-in {
 .bar-nav a.is-on::after { transform: scaleX(1); }
 .bar-nav a.is-on { color: var(--ink); }
 
-.bar-tools { display: flex; gap: 4px; margin-left: 8px; }
+.bar-tools { display: flex; gap: 2px; margin-left: auto; flex-shrink: 0; }
 
 .tool {
   width: 40px; height: 40px;
@@ -1497,23 +1497,30 @@ html.motion [data-axis] .node.is-in {
 .cat-list li { border-top: 1px solid var(--line); }
 
 .cat-list a {
-  display: flex;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
   gap: 20px;
   align-items: baseline;
   padding: 13px 0;
   font-family: var(--serif);
   font-size: 17px;
-  transition: color 0.3s var(--ease), padding-left 0.3s var(--ease);
+  line-height: 1.45;
+  transition: color 0.26s var(--ease-mid), transform 0.26s var(--ease-mid);
 }
 
-.cat-list a:hover { color: var(--accent-bright); padding-left: 8px; }
+.cat-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.cat-list a:hover { color: var(--accent-bright); transform: translate3d(8px, 0, 0); }
 
 .cat-date {
   font-family: var(--sans);
   font-size: 12px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
-  min-width: 46px;
 }
 
 .tag-cloud { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
@@ -2372,6 +2379,48 @@ html.theme-wave {
   .to-top, .copy-btn { display: none !important; }
 }
 
+
+/* 没有小标题的文章：右栏整块不渲染，正文单列居中 */
+body.no-rail .read {
+  /* 容器宽度和有小标题时一致，所以正文起点也一致；只是右栏没有内容 */
+  grid-template-columns: minmax(0, var(--measure));
+  justify-content: start;
+}
+
+body.no-rail .read-rail { display: none; }
+
+
+.cat-span {
+  margin-left: auto;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.cat-span { flex-shrink: 0; }
+
+@media (min-width: 900px) {
+  /* 竖着读完一列再读下一列，日期才连续 */
+  .cat-list {
+    columns: 2;
+    column-gap: clamp(28px, 4vw, 56px);
+  }
+  .cat-list li {
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+  }
+}
+
 /* ---------- 响应式 ---------- */
 
 @media (max-width: 980px) {
@@ -2515,4 +2564,12 @@ html.light .hero-glow { opacity: 0.5; }
   .home-more:hover .i {
     transform: none;
   }
+}
+
+/* ---------- 分类页：手机 ---------- */
+
+@media (max-width: 900px) {
+  .cat-list { columns: 1 !important; }
+  .cat-span { margin-left: 0; width: 100%; }
+  .cat-name { margin-bottom: 4px; }
 }
